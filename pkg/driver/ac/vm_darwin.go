@@ -21,11 +21,8 @@ import (
 	"github.com/lima-vm/lima/v2/pkg/textutil"
 )
 
-// init system (pid 1) in VM.
-const initSystem = "openrc"
-
 // createVM calls AC to create a VM.
-func createVM(ctx context.Context, distroName string, cpus, memory int) error {
+func createVM(ctx context.Context, distroName string, cpus, memory int, initSystem string) error {
 	imageName := distroName
 	entrypoint := "/sbin/init"
 	// /sbin/init is normally just a symlink to systemd
@@ -73,32 +70,17 @@ func startVM(ctx context.Context, distroName string) error {
 // initVM calls AC to import a new VM specifically for Lima.
 func initVM(ctx context.Context, instanceDir, distroName string) error {
 	imageName := distroName
-	dockerFile := filepath.Join(instanceDir, "Dockerfile")
-	fileContents := fmt.Sprintf("FROM scratch\nADD %s /\n", filenames.BaseDiskLegacy)
-	err := os.WriteFile(dockerFile, []byte(fileContents), 0o644)
-	if err != nil {
-		return err
-	}
 	baseDisk := filepath.Join(instanceDir, filenames.BaseDiskLegacy)
-	logrus.Infof("Importing distro from %q to %q", baseDisk, instanceDir)
-	wd, err := os.Getwd()
-	if err != nil {
-		return err
-	}
-	err = os.Chdir(instanceDir)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = os.Chdir(wd) }()
+	logrus.Infof("Importing distro from %q to %q", baseDisk, imageName)
 	out, err := exec.CommandContext(ctx,
 		"container",
-		"build",
-		"-t",
-		imageName,
-		instanceDir).CombinedOutput()
+		"image",
+		"import",
+		baseDisk,
+		imageName).CombinedOutput()
 	if err != nil {
-		return fmt.Errorf("failed to run `container build -t %s %s`: %w (out=%q)",
-			imageName, instanceDir, err, out)
+		return fmt.Errorf("failed to run `container image import %s %s`: %w (out=%q)",
+			baseDisk, imageName, err, out)
 	}
 	return nil
 }
@@ -181,13 +163,11 @@ func provisionVM(ctx context.Context, instanceDir, instanceName, distroName stri
 					"check /var/log/lima-init.log for more details (out=%q)", cmd.Args, err, string(out))
 		}
 
-		for {
-			<-ctx.Done()
-			logrus.Info("Context closed, stopping vm")
-			if status, err := getAcStatus(ctx, instanceName); err == nil &&
-				status == limatype.StatusRunning {
-				_ = stopVM(ctx, distroName)
-			}
+		<-ctx.Done()
+		logrus.Info("Context closed, stopping vm")
+		if status, err := getAcStatus(context.Background(), instanceName); err == nil &&
+			status == limatype.StatusRunning {
+			_ = stopVM(context.Background(), distroName)
 		}
 	}()
 

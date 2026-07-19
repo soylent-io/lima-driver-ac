@@ -6,18 +6,17 @@ memory: 1GiB
 disk: 512GiB
 
 images:
-- location: "debian-rootfs-arm64.tar.gz"
+- location: "https://partner-images.canonical.com/oci/noble/current/ubuntu-ubuntu-noble-oci-arm64-root.tar.gz"
   arch: "aarch64"
+  digest: "sha256:fdc0d7e862272a3f341dc9b045b572ccb6ed9f78c2f2f1c19f4fdd0315e60ff2"
 
-# virtiofs is broken
-mountType: reverse-sshfs
+mountType: virtiofs
 
 mounts:
 - location: "~"
 - location: "/tmp/lima"
   writable: true
 
-# The built-in containerd installer does not support OpenRC currently.
 containerd:
   system: false
   user: false

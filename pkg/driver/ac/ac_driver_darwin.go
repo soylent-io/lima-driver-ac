@@ -5,42 +5,18 @@ package ac
 
 import (
 	"context"
-	"embed"
-	"errors"
 	"fmt"
 	"net"
-	"regexp"
+	"path/filepath"
 
 	"github.com/sirupsen/logrus"
 
 	"github.com/lima-vm/lima/v2/pkg/driver"
+	"github.com/lima-vm/lima/v2/pkg/driverutil"
 	"github.com/lima-vm/lima/v2/pkg/limatype"
+	"github.com/lima-vm/lima/v2/pkg/limatype/filenames"
 	"github.com/lima-vm/lima/v2/pkg/ptr"
-	"github.com/lima-vm/lima/v2/pkg/reflectutil"
 )
-
-var knownYamlProperties = []string{
-	"Arch",
-	"Containerd",
-	"CopyToHost",
-	"CPUType",
-	"Disk",
-	"DNS",
-	"Env",
-	"HostResolver",
-	"Images",
-	"Message",
-	"Mounts",
-	"MountType",
-	"Param",
-	"Plain",
-	"PortForwards",
-	"Probes",
-	"PropagateProxyEnv",
-	"Provision",
-	"SSH",
-	"VMType",
-}
 
 const Enabled = true
 
@@ -61,21 +37,18 @@ func New() *LimaAcDriver {
 	}
 }
 
-func (l *LimaAcDriver) Configure(_ context.Context, inst *limatype.Instance) *driver.ConfiguredDriver {
+func (l *LimaAcDriver) Configure(_ context.Context, inst *limatype.Instance) (*driver.ConfiguredDriver, error) {
 	l.Instance = inst
 	l.SSHLocalPort = inst.SSHLocalPort
 
 	return &driver.ConfiguredDriver{
 		Driver: l,
-	}
+	}, nil
 }
 
 func (l *LimaAcDriver) FillConfig(ctx context.Context, cfg *limatype.LimaYAML, _ string) error {
 	if cfg.VMType == nil {
 		cfg.VMType = ptr.Of(limatype.AC)
-	}
-	if cfg.MountType == nil {
-		cfg.MountType = ptr.Of(limatype.WSLMount)
 	}
 	return validateConfig(ctx, cfg)
 }
@@ -85,91 +58,11 @@ func (l *LimaAcDriver) Validate(ctx context.Context) error {
 }
 
 func validateConfig(_ context.Context, cfg *limatype.LimaYAML) error {
-	if cfg == nil {
-		return errors.New("configuration is nil")
-	}
-	if *cfg.MountType != limatype.VIRTIOFS && *cfg.MountType != limatype.REVSSHFS {
-		return fmt.Errorf("field `mountType` must be %q or %q for AC driver, got %q", limatype.VIRTIOFS, limatype.REVSSHFS, *cfg.MountType)
-	}
-	// TODO: revise this list for AC
-	if cfg.VMType != nil {
-		if unknown := reflectutil.UnknownNonEmptyFields(cfg, knownYamlProperties...); len(unknown) > 0 {
-			logrus.Warnf("Ignoring: vmType %s: %+v", *cfg.VMType, unknown)
-		}
-	}
-
-	if !limatype.IsNativeArch(*cfg.Arch) {
-		return fmt.Errorf("unsupported arch: %q", *cfg.Arch)
-	}
-
-	if cfg.VMType != nil {
-		if cfg.Images != nil && cfg.Arch != nil {
-			// TODO: real filetype checks
-			tarFileRegex := regexp.MustCompile(`.*tar\.*`)
-			for i, image := range cfg.Images {
-				if unknown := reflectutil.UnknownNonEmptyFields(image, "File"); len(unknown) > 0 {
-					logrus.Warnf("Ignoring: vmType %s: images[%d]: %+v", *cfg.VMType, i, unknown)
-				}
-				match := tarFileRegex.MatchString(image.Location)
-				if image.Arch == *cfg.Arch && !match {
-					return fmt.Errorf("unsupported image type for vmType: %s, tarball root file system required: %q", *cfg.VMType, image.Location)
-				}
-			}
-		}
-
-		if cfg.Mounts != nil {
-			for i, mount := range cfg.Mounts {
-				if unknown := reflectutil.UnknownNonEmptyFields(mount); len(unknown) > 0 {
-					logrus.Warnf("Ignoring: vmType %s: mounts[%d]: %+v", *cfg.VMType, i, unknown)
-				}
-			}
-		}
-
-		if cfg.Networks != nil {
-			for i, network := range cfg.Networks {
-				if unknown := reflectutil.UnknownNonEmptyFields(network); len(unknown) > 0 {
-					logrus.Warnf("Ignoring: vmType %s: networks[%d]: %+v", *cfg.VMType, i, unknown)
-				}
-			}
-		}
-
-		if cfg.Audio.Device != nil {
-			audioDevice := *cfg.Audio.Device
-			if audioDevice != "" {
-				logrus.Warnf("Ignoring: vmType %s: `audio.device`: %+v", *cfg.VMType, audioDevice)
-			}
-		}
-	}
-
-	return nil
+	return driverutil.ValidateContainerDriverConfig(cfg, "ac", []limatype.MountType{limatype.VIRTIOFS, limatype.REVSSHFS})
 }
 
-//go:embed boot.Linux/*.sh
-var bootLinuxFS embed.FS
-
 func (l *LimaAcDriver) BootScripts(_ context.Context) (map[string][]byte, error) {
-	scripts := make(map[string][]byte)
-
-	entries, err := bootLinuxFS.ReadDir("boot.Linux")
-	if err != nil {
-		return scripts, err
-	}
-
-	for _, entry := range entries {
-		if entry.IsDir() {
-			continue
-		}
-		entryPath := "boot.Linux/" + entry.Name()
-
-		content, err := bootLinuxFS.ReadFile(entryPath)
-		if err != nil {
-			return nil, err
-		}
-
-		scripts[entryPath] = content
-	}
-
-	return scripts, nil
+	return nil, nil
 }
 
 func (l *LimaAcDriver) InspectStatus(ctx context.Context, inst *limatype.Instance) string {
@@ -228,7 +121,9 @@ func (l *LimaAcDriver) Start(ctx context.Context) (chan error, error) {
 		}
 		cpus := l.Instance.CPUs
 		memory := int(l.Instance.Memory >> 20) // MiB
-		if err := createVM(ctx, distroName, cpus, memory); err != nil {
+		baseDisk := filepath.Join(l.Instance.Dir, filenames.BaseDiskLegacy)
+		initSystem := driverutil.DetectInitSystem(ctx, baseDisk)
+		if err := createVM(ctx, distroName, cpus, memory, initSystem); err != nil {
 			return nil, err
 		}
 	}
