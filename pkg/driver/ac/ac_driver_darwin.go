@@ -8,13 +8,11 @@ import (
 	"embed"
 	"fmt"
 	"net"
-	"path/filepath"
 
 	"github.com/sirupsen/logrus"
 
 	"github.com/lima-vm/lima/v2/pkg/driver"
 	"github.com/lima-vm/lima/v2/pkg/limatype"
-	"github.com/lima-vm/lima/v2/pkg/limatype/filenames"
 )
 
 const Enabled = true
@@ -134,17 +132,12 @@ func (l *LimaAcDriver) Start(ctx context.Context) (chan error, error) {
 	distroName := "lima-" + l.Instance.Name
 
 	if status == limatype.StatusUninitialized {
-		if err := EnsureFs(ctx, l.Instance); err != nil {
+		ref, err := ociRef(l.Instance.Config.Images, *l.Instance.Config.Arch)
+		if err != nil {
 			return nil, err
 		}
-		if err := initVM(ctx, l.Instance.Dir, distroName); err != nil {
-			return nil, err
-		}
-		cpus := l.Instance.CPUs
 		memory := int(l.Instance.Memory >> 20) // MiB
-		baseDisk := filepath.Join(l.Instance.Dir, filenames.BaseDiskLegacy)
-		initSystem := DetectInitSystem(ctx, baseDisk)
-		if err := createVM(ctx, distroName, cpus, memory, initSystem); err != nil {
+		if err := createVM(ctx, createArgs(distroName, ref, l.Instance.CPUs, memory)); err != nil {
 			return nil, err
 		}
 	}
@@ -210,8 +203,13 @@ func (l *LimaAcDriver) SSHAddress(_ context.Context) (string, error) {
 	return "127.0.0.1", nil
 }
 
+// Create stops Lima from downloading images[]: the image is an OCI reference (B2).
 func (l *LimaAcDriver) Create(_ context.Context) error {
-	return nil
+	ref, err := ociRef(l.Instance.Config.Images, *l.Instance.Config.Arch)
+	if err != nil {
+		return err
+	}
+	return writeImagePlaceholder(l.Instance.Dir, ref)
 }
 
 func (l *LimaAcDriver) CreateDisk(_ context.Context) error {

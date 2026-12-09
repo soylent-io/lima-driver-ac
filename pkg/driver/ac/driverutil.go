@@ -4,15 +4,9 @@
 package ac
 
 import (
-	"bytes"
-	"context"
 	"errors"
 	"fmt"
-	"os/exec"
-	"path/filepath"
-	"regexp"
 	"slices"
-	"strings"
 
 	"github.com/sirupsen/logrus"
 
@@ -85,25 +79,13 @@ func ValidateContainerDriverConfig(cfg *limatype.LimaYAML, driverName string, al
 	}
 
 	if cfg.Images != nil && cfg.Arch != nil {
-		tarFileRegex := regexp.MustCompile(`\.(tar|tgz|txz|tbz2|tzst|tar\.(gz|xz|bz2|zstd|zst))$`)
-		unsupportedVMImgRegex := regexp.MustCompile(`\.(qcow2|raw|img|iso|ipsw)(\.(gz|xz|bz2|zstd|zst))?$`)
-		squashfsRegex := regexp.MustCompile(`\.squashfs(\.(gz|xz|bz2|zstd|zst))?$`)
 		for i, image := range cfg.Images {
 			if unknown := reflectutil.UnknownNonEmptyFields(image, "File", "Variant"); len(unknown) > 0 {
 				logrus.Warnf("Ignoring: vmType %s: images[%d]: %+v", driverName, i, unknown)
 			}
-			if image.Arch == *cfg.Arch {
-				location := image.Location
-				if !tarFileRegex.MatchString(location) {
-					if unsupportedVMImgRegex.MatchString(location) {
-						return fmt.Errorf("unsupported image type for %s: %q. %s only supports importing tar archive root filesystems, not standard VM disk images", driverName, location, driverName)
-					}
-					if squashfsRegex.MatchString(location) {
-						return fmt.Errorf("unsupported image type for %s: %q. %s does not natively support importing SquashFS images; please convert the image to a tar archive before importing", driverName, location, driverName)
-					}
-					return fmt.Errorf("unsupported image type for %s: %q. A tar archive root filesystem (.tar, .tar.gz, .tar.xz, etc.) is required", driverName, location)
-				}
-			}
+		}
+		if _, err := ociRef(cfg.Images, *cfg.Arch); err != nil {
+			return err
 		}
 	}
 
@@ -134,32 +116,3 @@ func ValidateContainerDriverConfig(cfg *limatype.LimaYAML, driverName string, al
 }
 
 // DetectInitSystem detects the init system (systemd or openrc) in a tarball rootfs.
-func DetectInitSystem(ctx context.Context, baseDisk string) string {
-	baseDiskLower := strings.ToLower(filepath.Base(baseDisk))
-	if strings.Contains(baseDiskLower, "alpine") {
-		return "openrc"
-	}
-	if strings.Contains(baseDiskLower, "ubuntu") ||
-		strings.Contains(baseDiskLower, "debian") ||
-		strings.Contains(baseDiskLower, "fedora") ||
-		strings.Contains(baseDiskLower, "rocky") ||
-		strings.Contains(baseDiskLower, "alma") ||
-		strings.Contains(baseDiskLower, "centos") {
-		return "systemd"
-	}
-
-	cmd := exec.CommandContext(ctx, "tar", "-tf", baseDisk, "usr/lib/systemd/systemd", "lib/systemd/systemd", "sbin/openrc-init", "usr/sbin/openrc-init")
-	var stdout bytes.Buffer
-	cmd.Stdout = &stdout
-	_ = cmd.Run()
-
-	output := stdout.String()
-	if strings.Contains(output, "systemd/systemd") {
-		return "systemd"
-	}
-	if strings.Contains(output, "openrc-init") {
-		return "openrc"
-	}
-
-	return "systemd"
-}

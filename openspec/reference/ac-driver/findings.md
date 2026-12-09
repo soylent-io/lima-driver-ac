@@ -226,3 +226,12 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
   (`provisionVM`'s goroutine), and the driver process ignored SIGTERM until SIGKILL 19 s later;
   `limactl list` showed `Running` for the stopped container [v: 2026-12-09].
 
+## B2
+
+- **F-b2-validate-panic** — When the driver's `FillConfig` returns an error (here: a tarball
+  location for `ac`), `limactl create` panics with a nil pointer in
+  `limayaml.warnExperimental` (`pkg/limayaml/validate.go:747`, via `validate.go:465`) if the
+  template has no `os` or `mountType`: Lima keeps validating a config whose defaults were never
+  filled. With both set, the driver's error is printed and nothing is created [v: MacPorts
+  limactl 2.3.1, 2026-12-09]. Upstream bug.
+

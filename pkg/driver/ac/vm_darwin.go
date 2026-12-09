@@ -20,35 +20,11 @@ import (
 	"github.com/lima-vm/lima/v2/pkg/textutil"
 )
 
-// createVM calls AC to create a VM.
-func createVM(ctx context.Context, distroName string, cpus, memory int, initSystem string) error {
-	imageName := distroName
-	entrypoint := "/sbin/init"
-	// /sbin/init is normally just a symlink to systemd
-	// eventually we might want to look inside the image
-	switch initSystem {
-	case "systemd":
-		entrypoint = "/lib/systemd/systemd"
-	case "openrc":
-		entrypoint = "/sbin/openrc-init"
-	default:
-		logrus.Infof("unknown init system, running only vminitd")
-	}
-	out, err := exec.CommandContext(ctx,
-		"container",
-		"create",
-		"--name",
-		distroName,
-		"--cpus",
-		fmt.Sprintf("%d", cpus),
-		"--memory",
-		fmt.Sprintf("%dM", memory),
-		"--entrypoint",
-		entrypoint,
-		imageName).CombinedOutput()
+// createVM runs `container` with the arguments from createArgs.
+func createVM(ctx context.Context, args []string) error {
+	out, err := exec.CommandContext(ctx, "container", args...).CombinedOutput()
 	if err != nil {
-		return fmt.Errorf("failed to run `container create %s`: %w (out=%q)",
-			distroName, err, out)
+		return fmt.Errorf("failed to run `container %s`: %w (out=%q)", strings.Join(args, " "), err, out)
 	}
 	return nil
 }
@@ -62,24 +38,6 @@ func startVM(ctx context.Context, distroName string) error {
 	if err != nil {
 		return fmt.Errorf("failed to run `container start %s`: %w (out=%q)",
 			distroName, err, out)
-	}
-	return nil
-}
-
-// initVM calls AC to import a new VM specifically for Lima.
-func initVM(ctx context.Context, instanceDir, distroName string) error {
-	imageName := distroName
-	baseDisk := filepath.Join(instanceDir, filenames.BaseDiskLegacy)
-	logrus.Infof("Importing distro from %q to %q", baseDisk, imageName)
-	out, err := exec.CommandContext(ctx,
-		"container",
-		"image",
-		"import",
-		baseDisk,
-		imageName).CombinedOutput()
-	if err != nil {
-		return fmt.Errorf("failed to run `container image import %s %s`: %w (out=%q)",
-			baseDisk, imageName, err, out)
 	}
 	return nil
 }
@@ -175,7 +133,6 @@ func provisionVM(ctx context.Context, instanceDir, instanceName, distroName stri
 
 // deleteVM calls AC to delete a VM.
 func deleteVM(ctx context.Context, distroName string) error {
-	imageName := distroName
 	logrus.Info("Deleting AC VM")
 	out, err := exec.CommandContext(ctx,
 		"container",
@@ -184,15 +141,6 @@ func deleteVM(ctx context.Context, distroName string) error {
 		distroName).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("failed to run `container rm -f %s`: %w (out=%q)",
-			distroName, err, out)
-	}
-	out, err = exec.CommandContext(ctx,
-		"container",
-		"image",
-		"rm",
-		imageName).CombinedOutput()
-	if err != nil {
-		return fmt.Errorf("failed to run `container image rm %s`: %w (out=%q)",
 			distroName, err, out)
 	}
 	return nil
