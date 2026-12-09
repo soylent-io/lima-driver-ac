@@ -1,4 +1,4 @@
-module github.com/soylent-io/lima-driver-ac/spike
+module github.com/soylent-io/lima-driver-ac
 
 go 1.26.8
 

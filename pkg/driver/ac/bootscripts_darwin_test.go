@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package ac
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestBootScripts(t *testing.T) {
+	scripts, err := New().BootScripts(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"boot.Linux/00-disable-networkd-wait-online.sh",
+		"boot.Linux/02-no-cloud-init-setup.sh",
+	} {
+		if len(scripts[want]) == 0 {
+			t.Errorf("missing or empty %s", want)
+		}
+	}
+	for name, content := range scripts {
+		if !strings.HasPrefix(name, "boot.Linux/") || strings.Count(name, "/") != 1 {
+			t.Errorf("%s: Lima wants boot.<OS>/<script>", name)
+		}
+		if !strings.HasPrefix(string(content), "#!") {
+			t.Errorf("%s: no shebang", name)
+		}
+	}
+}

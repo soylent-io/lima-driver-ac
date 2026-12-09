@@ -6,8 +6,8 @@ package main
 import (
 	"context"
 
-	"github.com/lima-vm/lima/v2/pkg/driver/ac"
 	"github.com/lima-vm/lima/v2/pkg/driver/external/server"
+	"github.com/soylent-io/lima-driver-ac/pkg/driver/ac"
 )
 
 // To be used as an external driver for Lima.

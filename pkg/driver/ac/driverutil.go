@@ -1,12 +1,11 @@
 // SPDX-FileCopyrightText: Copyright The Lima Authors
 // SPDX-License-Identifier: Apache-2.0
 
-package driverutil
+package ac
 
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os/exec"
@@ -18,13 +17,8 @@ import (
 	"github.com/sirupsen/logrus"
 
 	"github.com/lima-vm/lima/v2/pkg/limatype"
-	"github.com/lima-vm/lima/v2/pkg/ptr"
 	"github.com/lima-vm/lima/v2/pkg/reflectutil"
-	"github.com/lima-vm/lima/v2/pkg/registry"
 )
-
-// ResolveVMType sets y.VMType to the appropriate default if it is nil.
-// It validates the VMType is a known type (built-in or discovered external driver)
 
 var knownContainerYamlProperties = []string{
 	"Arch",
@@ -60,7 +54,7 @@ func ValidateContainerDriverConfig(cfg *limatype.LimaYAML, driverName string, al
 	}
 
 	if cfg.MountType == nil && len(allowedMountTypes) > 0 {
-		cfg.MountType = ptr.Of(allowedMountTypes[0])
+		cfg.MountType = ptrOf(allowedMountTypes[0])
 	}
 
 	if cfg.MountType != nil {
