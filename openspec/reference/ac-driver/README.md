@@ -38,7 +38,7 @@ Marks: **[v]** checked, with how; **[i]** inferred; **[?]** to check.
 | # | Block | Repo | Needs | Change |
 |---|---|---|---|---|
 | B0 | Spike: build PR #5279's `ac` driver out of tree against Lima v2.3.1; start an Ubuntu instance on Intel (soylent-io/container) and on Apple silicon; record what breaks. Answers Q1, Q2, Q5 | lima-driver-ac | — | [`ac-spike`](../../changes/ac-spike/) |
-| B1 | Repository: Go module, `cmd/lima-driver-ac`, `pkg/driver/ac`, Makefile (`build`, `install` to `libexec/lima`, `lint`), golangci-lint; driver code imported with its history (D-attribution); boot scripts shipped through `BootScripts()` (F-ext-bootscripts) | lima-driver-ac | B0 | — |
+| B1 | Repository: Go module, `cmd/lima-driver-ac`, `pkg/driver/ac`, Makefile (`build`, `install` to `libexec/lima`, `lint`), golangci-lint; driver code imported with its history (D-attribution); boot scripts shipped through `BootScripts()` (F-ext-bootscripts) | lima-driver-ac | B0 | [`ac-repo`](../../changes/ac-repo/) |
 | B2 | Images instead of `image import`: instances start from OCI images pulled by `container` (D-oci-images); `images:` in templates name OCI references per arch | lima-driver-ac | B1 | — |
 | B3 | Lifecycle: status from `container inspect`/`list --all` (F-ac-list-all), create flags as `container machine` (D-create-not-machine, F-ac-caps), `/sbin/init` (F-ac-entrypoint), CPUs/memory/disk (Q7), hostname, DNS, stable SSH address (Q9), idempotent stop/delete | lima-driver-ac | B2 | — |
 | B4 | Mounts and cidata: Lima mounts as `container` volumes; cidata mounted instead of copied (Q2, Q3, F-ac-cidata-copy) | lima-driver-ac | B3 | — |

@@ -59,3 +59,7 @@ the files with their git history (`git filter-repo` on the PR branches, paths ke
 renamed) rather than copying them; where history cannot be kept, the commit carries
 `Co-authored-by` for afbjorklund and Nachiket-Roy. Files keep
 `SPDX-FileCopyrightText: Copyright The Lima Authors` and Apache-2.0 (`LICENSE`).
+
+Refined in B1 (`ac-repo` design R1): the PR branches share no history, so the import is two
+authored commits, one per PR (author, author date, source commit named), files verbatim;
+Lima's own `pkg/driverutil/vm.go` is not imported, only the two functions #5279 added.
