@@ -19,12 +19,14 @@ var knownContainerYamlProperties = []string{
 	"Audio",
 	"Containerd",
 	"CopyToHost",
+	"CPUs",
 	"CPUType",
 	"Disk",
 	"DNS",
 	"Env",
 	"HostResolver",
 	"Images",
+	"Memory",
 	"Message",
 	"Mounts",
 	"MountType",
@@ -38,6 +40,8 @@ var knownContainerYamlProperties = []string{
 	"Provision",
 	"SSH",
 	"TPM",
+	"User",
+	"VMOpts",
 	"VMType",
 }
 

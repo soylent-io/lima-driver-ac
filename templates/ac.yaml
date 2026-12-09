@@ -11,6 +11,12 @@ images:
 - location: "oci://local/lima-ubuntu:24.04"
   arch: "aarch64"
 
+# A guest kernel with CONFIG_INET_DIAG, needed for Lima's port forwarding; container's
+# default kernel lacks it. Containerization's kernel config has it (make -C kernel).
+# vmOpts:
+#   ac:
+#     kernel: "~/path/to/vmlinuz"
+
 # Host mounts are not passed to the container yet (B4).
 mountType: virtiofs
 mounts: []

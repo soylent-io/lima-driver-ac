@@ -2,6 +2,10 @@
 set -eu
 export LOG_FILE=/var/log/lima-init.log
 exec > >(tee $LOG_FILE) 2>&1
+# Lima's scripts need dbus and sshd: wait for the image's systemd to finish booting.
+if command -v systemctl >/dev/null 2>&1; then
+	timeout 60 systemctl is-system-running --wait || true
+fi
 ln -sf rtc0 /dev/rtc
 chmod 666 /dev/fuse
 export LIMA_CIDATA_MNT="{{.CIDataPath}}"

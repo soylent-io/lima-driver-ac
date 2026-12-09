@@ -1,0 +1,180 @@
+[
+  {
+    "configuration": {
+      "capAdd": [
+        "ALL"
+      ],
+      "capDrop": [],
+      "creationDate": "2026-12-09T23:28:42Z",
+      "dns": {
+        "nameservers": [],
+        "options": [],
+        "searchDomains": []
+      },
+      "id": "lima-acspike",
+      "image": {
+        "descriptor": {
+          "annotations": {
+            "com.apple.containerization.image.name": "docker.io/local/lima-ubuntu:24.04",
+            "io.containerd.image.name": "docker.io/local/lima-ubuntu:24.04",
+            "org.opencontainers.image.created": "2026-12-09T22:46:44Z",
+            "org.opencontainers.image.ref.name": "24.04"
+          },
+          "digest": "sha256:4c051063f6b634baac6a3e3f4f87280297f57dd93d02b04c7ed934806f17bef4",
+          "mediaType": "application/vnd.oci.image.index.v1+json",
+          "size": 375
+        },
+        "reference": "docker.io/local/lima-ubuntu:24.04"
+      },
+      "initProcess": {
+        "arguments": [],
+        "environment": [
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "container=container"
+        ],
+        "executable": "/sbin/init",
+        "rlimits": [],
+        "supplementalGroups": [],
+        "terminal": false,
+        "user": {
+          "id": {
+            "gid": 0,
+            "uid": 0
+          }
+        },
+        "workingDirectory": "/"
+      },
+      "labels": {},
+      "maskedPaths": [],
+      "mounts": [
+        {
+          "destination": "/mnt/lima-cidata",
+          "options": [
+            "ro"
+          ],
+          "source": "/Users/user/.lima/acspike/cidata",
+          "type": {
+            "virtiofs": {}
+          }
+        }
+      ],
+      "networks": [
+        {
+          "network": "default",
+          "options": {
+            "hostname": "lima-acspike",
+            "mtu": 1280
+          }
+        }
+      ],
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      },
+      "publishedPorts": [],
+      "publishedSockets": [],
+      "readOnly": false,
+      "readonlyPaths": [],
+      "resources": {
+        "cpuOverhead": 1,
+        "cpus": 2,
+        "memoryInBytes": 2147483648
+      },
+      "rosetta": false,
+      "runtimeHandler": "container-runtime-linux",
+      "ssh": false,
+      "sysctls": {},
+      "useInit": false,
+      "virtualization": false
+    },
+    "id": "lima-acspike",
+    "status": {
+      "networks": [
+        {
+          "hostname": "lima-acspike",
+          "ipv4Address": "192.168.64.27/24",
+          "ipv4Gateway": "192.168.64.1",
+          "ipv6Address": "fd85:95c:55b6:56bc:f43a:11ff:fe33:ed0c/64",
+          "macAddress": "f6:3a:11:33:ed:0c",
+          "mtu": 1280,
+          "network": "default",
+          "variant": "reserved"
+        }
+      ],
+      "startedDate": "2026-12-09T23:28:44Z",
+      "state": "running"
+    }
+  },
+  {
+    "configuration": {
+      "capAdd": [],
+      "capDrop": [],
+      "creationDate": "2026-12-09T23:42:21Z",
+      "dns": {
+        "nameservers": [],
+        "options": [],
+        "searchDomains": []
+      },
+      "id": "lima-fixture-stopped",
+      "image": {
+        "descriptor": {
+          "digest": "sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec",
+          "mediaType": "application/vnd.oci.image.index.v1+json",
+          "size": 9535
+        },
+        "reference": "docker.io/library/busybox:1.37"
+      },
+      "initProcess": {
+        "arguments": [],
+        "environment": [
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        ],
+        "executable": "sh",
+        "rlimits": [],
+        "supplementalGroups": [],
+        "terminal": false,
+        "user": {
+          "id": {
+            "gid": 0,
+            "uid": 0
+          }
+        },
+        "workingDirectory": "/"
+      },
+      "labels": {},
+      "mounts": [],
+      "networks": [
+        {
+          "network": "default",
+          "options": {
+            "hostname": "lima-fixture-stopped",
+            "mtu": 1280
+          }
+        }
+      ],
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      },
+      "publishedPorts": [],
+      "publishedSockets": [],
+      "readOnly": false,
+      "resources": {
+        "cpuOverhead": 1,
+        "cpus": 4,
+        "memoryInBytes": 1073741824
+      },
+      "rosetta": false,
+      "runtimeHandler": "container-runtime-linux",
+      "ssh": false,
+      "sysctls": {},
+      "useInit": false,
+      "virtualization": false
+    },
+    "id": "lima-fixture-stopped",
+    "status": {
+      "networks": [],
+      "state": "stopped"
+    }
+  }
+]

@@ -66,7 +66,7 @@ func TestWriteImagePlaceholder(t *testing.T) {
 }
 
 func TestCreateArgs(t *testing.T) {
-	args := createArgs("lima-x", "local/img:1", 2, 2048)
+	args := createArgs("lima-x", "local/img:1", 2, 2048, acOpts{})
 	want := []string{
 		"create", "--name", "lima-x", "--cpus", "2", "--memory", "2048M",
 		"--entrypoint", "/sbin/init",
@@ -75,6 +75,10 @@ func TestCreateArgs(t *testing.T) {
 	}
 	if !slices.Equal(args, want) {
 		t.Fatalf("got %q\nwant %q", args, want)
+	}
+	args = createArgs("lima-x", "local/img:1", 2, 2048, acOpts{Kernel: "/k/vmlinuz"})
+	if i := slices.Index(args, "--kernel"); i < 0 || args[i+1] != "/k/vmlinuz" || args[len(args)-1] != "local/img:1" {
+		t.Fatalf("kernel: got %q", args)
 	}
 }
 

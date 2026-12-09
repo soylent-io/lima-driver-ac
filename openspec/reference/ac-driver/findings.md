@@ -235,3 +235,12 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
   filled. With both set, the driver's error is printed and nothing is created [v: MacPorts
   limactl 2.3.1, 2026-12-09]. Upstream bug.
 
+## B3
+
+- **F-b3-cpus** — With `cpus: 2` the guest's `nproc` is 3 (an alpine container with 4 showed
+  5); memory 2 GiB shows as 2100 MiB total [v: run 2026-12-09]. Where the extra vCPU comes
+  from is [?].
+- **F-b3-times** — `templates/ac.yaml` with Containerization's kernel on the Intel Mac: fresh
+  start to READY 16.9 s (image local), restart 7.7 s, restart after a killed host agent 9.8 s
+  [v: `time`, 2026-12-09].
+

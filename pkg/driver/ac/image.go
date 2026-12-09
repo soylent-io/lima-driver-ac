@@ -46,7 +46,7 @@ func writeImagePlaceholder(instanceDir, ref string) error {
 var machineFlags = []string{"--cap-add", "ALL", "--masked-path", "NONE", "--read-only-path", "NONE"}
 
 // createArgs are the `container` arguments that create the instance's container.
-func createArgs(name, ref string, cpus, memoryMiB int) []string {
+func createArgs(name, ref string, cpus, memoryMiB int, opts acOpts) []string {
 	args := []string{
 		"create", "--name", name,
 		"--cpus", fmt.Sprintf("%d", cpus),
@@ -54,5 +54,8 @@ func createArgs(name, ref string, cpus, memoryMiB int) []string {
 		"--entrypoint", "/sbin/init",
 	}
 	args = append(args, machineFlags...)
+	if opts.Kernel != "" {
+		args = append(args, "--kernel", opts.Kernel)
+	}
 	return append(args, ref)
 }

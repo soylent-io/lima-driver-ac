@@ -10,5 +10,5 @@
 ## 2. Checks (Intel Mac)
 
 - [x] 2.1 `make test lint`
-- [ ] 2.2 `limactl start` of `templates/ac.yaml` with the image built locally: no download, container created from the reference, systemd running. Needs B3's status fix (F-b0-json-schema) to get past the status check
+- [x] 2.2 `limactl start` of `templates/ac.yaml` with the image built locally: no download, container created from the reference, systemd running. Run with B3's status fix: `image` is the 30-byte placeholder, the container's image is `local/lima-ubuntu:24.04`, PID 1 `systemd`, `running` [v: run 2026-12-09]
 - [x] 2.3 A template with a tarball URL fails validation with the `oci://` message [v: `limactl create`]; without `os`/`mountType` in the template Lima panics instead (F-b2-validate-panic)

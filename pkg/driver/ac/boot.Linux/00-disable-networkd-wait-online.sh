@@ -7,9 +7,7 @@ if command -v systemd-detect-virt >/dev/null 2>&1 && systemd-detect-virt --conta
 	if command -v systemctl >/dev/null 2>&1; then
 		systemctl mask systemd-networkd-wait-online.service
 		systemctl mask NetworkManager-wait-online.service
-		systemctl mask systemd-logind.service
 		systemctl stop systemd-networkd-wait-online.service || true
 		systemctl stop NetworkManager-wait-online.service || true
-		systemctl stop systemd-logind.service || true
 	fi
 fi

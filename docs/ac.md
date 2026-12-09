@@ -21,3 +21,29 @@ images:
 The container is created with `container machine`'s flags
 (`--cap-add ALL --masked-path NONE --read-only-path NONE`) so that systemd can run.
 Deleting the instance keeps the image.
+
+## Options
+
+```yaml
+vmOpts:
+  ac:
+    kernel: "~/containerization/kernel/vmlinuz-x86_64"
+```
+
+`kernel` is passed to `container create --kernel`. Lima's guest agent finds listening ports
+through netlink `sock_diag`, which needs `CONFIG_INET_DIAG`; container's default kernel does
+not have it, so without this option guest ports are not forwarded to the Mac (they are still
+reachable at the instance's address). Containerization's `kernel/` config enables it.
+
+## Behaviour
+
+- **Address:** the instance has its own address on container's network; it changes on every
+  start, and Lima connects to it directly (SSH port 22).
+- **Disk:** the root filesystem is a sparse disk whose size `container` fixes; `disk:` in
+  `lima.yaml` is ignored.
+- **`host.lima.internal`:** the network's gateway, which is the Mac.
+- **Stopping:** the VM runs in `container`'s daemon, not in Lima's processes. If Lima's host
+  agent dies, the container keeps running; `limactl list` shows the instance `Stopped` and
+  `limactl start` restarts it.
+- **Clock:** set from the host by `container`; Lima's NTP wait is skipped.
+

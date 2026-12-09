@@ -13,8 +13,10 @@ func TestBootScripts(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
+		"boot.Linux/00-00-no-cloud-init-setup.sh",
+		"boot.Linux/00-check-rtc-and-wait-ntp.sh",
 		"boot.Linux/00-disable-networkd-wait-online.sh",
-		"boot.Linux/02-no-cloud-init-setup.sh",
+		"boot.Linux/06-zz-ac-host-address.sh",
 	} {
 		if len(scripts[want]) == 0 {
 			t.Errorf("missing or empty %s", want)

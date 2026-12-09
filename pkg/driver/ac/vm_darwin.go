@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"context"
 	_ "embed"
-	"encoding/json"
 	"fmt"
 	"os/exec"
 	"path/filepath"
@@ -146,87 +145,37 @@ func deleteVM(ctx context.Context, distroName string) error {
 	return nil
 }
 
-type Network struct {
-	Address  string `json:"address"`
-	Gateway  string `json:"gateway"`
-	Hostname string `json:"hostname"`
-	Network  string `json:"network"`
-}
-
-type Container struct {
-	Status   string         `json:"status"`
-	Config   map[string]any `json:"configuration"`
-	Networks []Network      `json:"networks,omitempty"`
-}
-
-// listContainers returns all containers in the system.
-//
-// but currently there is _no_ way to filter in the list.
-// so we need to loop through all of them in the client.
-func listContainers(ctx context.Context) ([]Container, error) {
-	out, err := exec.CommandContext(
-		ctx,
-		"container",
-		"list",
-		"--format=json",
-	).CombinedOutput()
+// listContainers returns every container, running or not (`list` alone hides stopped ones).
+func listContainers(ctx context.Context) ([]containerEntry, error) {
+	out, err := exec.CommandContext(ctx, "container", "list", "--all", "--format=json").Output()
 	if err != nil {
-		return nil, fmt.Errorf("failed to run `container list --format=json`, err: %w (out=%q)", err, out)
+		return nil, fmt.Errorf("failed to run `container list --all --format=json`: %w", err)
 	}
-
-	var list []Container
-	err = json.Unmarshal(out, &list)
-	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal json output, err: %w (out=%q)", err, out)
-	}
-	return list, nil
+	return parseContainers(out)
 }
 
 func getAcStatus(ctx context.Context, instName string) (string, error) {
-	distroName := "lima-" + instName
 	list, err := listContainers(ctx)
 	if err != nil {
 		return "", err
 	}
-
-	instState := limatype.StatusUninitialized
-	for _, c := range list {
-		// container don't have real ID
-		// (any --name replaces the UUID)
-		if c.Config["id"] == distroName {
-			switch c.Status {
-			case "stopped":
-				instState = limatype.StatusStopped
-			case "running":
-				instState = limatype.StatusRunning
-			default:
-				instState = limatype.StatusUnknown
-			}
-			break
-		}
-	}
-
-	return instState, nil
+	c, found := findContainer(list, "lima-"+instName)
+	return limaStatus(c, found), nil
 }
 
+// getSSHAddress is the container's own address; it changes on every start (F-b0-ip-changes).
 func getSSHAddress(ctx context.Context, instName string) (string, error) {
-	distroName := "lima-" + instName
 	list, err := listContainers(ctx)
 	if err != nil {
 		return "", err
 	}
-
-	instAddress := "127.0.0.1"
-	for _, c := range list {
-		// container don't have real ID
-		// (any --name replaces the UUID)
-		if c.Config["id"] == distroName {
-			if len(c.Networks) > 0 {
-				instAddress = c.Networks[0].Address
-			}
-			break
-		}
+	c, found := findContainer(list, "lima-"+instName)
+	if !found {
+		return "", fmt.Errorf("container lima-%s not found", instName)
 	}
-
-	return strings.Replace(instAddress, "/24", "", 1), nil
+	addr := containerAddress(c)
+	if addr == "" {
+		return "", fmt.Errorf("container lima-%s has no address", instName)
+	}
+	return addr, nil
 }

@@ -57,7 +57,10 @@ func (l *LimaAcDriver) Validate(ctx context.Context) error {
 }
 
 func validateConfig(_ context.Context, cfg *limatype.LimaYAML) error {
-	return ValidateContainerDriverConfig(cfg, "ac", []limatype.MountType{limatype.VIRTIOFS, limatype.REVSSHFS})
+	if err := ValidateContainerDriverConfig(cfg, vmType, []limatype.MountType{limatype.VIRTIOFS, limatype.REVSSHFS}); err != nil {
+		return err
+	}
+	return validateOpts(cfg)
 }
 
 //go:embed boot.Linux/*.sh
@@ -90,7 +93,7 @@ func (l *LimaAcDriver) InspectStatus(ctx context.Context, inst *limatype.Instanc
 		inst.Status = limatype.StatusBroken
 		inst.Errors = append(inst.Errors, err)
 	} else {
-		inst.Status = status
+		inst.Status = withHostAgent(status, inst.HostAgentPID)
 	}
 
 	inst.SSHLocalPort = 22
@@ -131,13 +134,27 @@ func (l *LimaAcDriver) Start(ctx context.Context) (chan error, error) {
 
 	distroName := "lima-" + l.Instance.Name
 
-	if status == limatype.StatusUninitialized {
+	switch status {
+	case limatype.StatusUninitialized:
 		ref, err := ociRef(l.Instance.Config.Images, *l.Instance.Config.Arch)
 		if err != nil {
 			return nil, err
 		}
+		opts, err := parseOpts(l.Instance.Config)
+		if err != nil {
+			return nil, err
+		}
+		if opts.Kernel == "" {
+			logrus.Warn("vmOpts.ac.kernel is not set: guest ports are not forwarded on container's default kernel (no CONFIG_INET_DIAG)")
+		}
 		memory := int(l.Instance.Memory >> 20) // MiB
-		if err := createVM(ctx, createArgs(distroName, ref, l.Instance.CPUs, memory)); err != nil {
+		if err := createVM(ctx, createArgs(distroName, ref, l.Instance.CPUs, memory, opts)); err != nil {
+			return nil, err
+		}
+	case limatype.StatusRunning:
+		// Left running without a host agent (F-b0-orphan): restart for a clean boot.sh.
+		logrus.Info("AC VM is running without a host agent, restarting it")
+		if err := stopVM(ctx, distroName); err != nil {
 			return nil, err
 		}
 	}
@@ -177,7 +194,9 @@ func (l *LimaAcDriver) Stop(ctx context.Context) error {
 
 // GuestAgentConn returns the guest agent connection, or nil (if forwarded by ssh).
 func (l *LimaAcDriver) GuestAgentConn(_ context.Context) (net.Conn, string, error) {
-	return nil, "", nil
+	// "unix": the host agent's SSH forward owns ga.sock; any other type makes Lima's
+	// external-driver server bind its own proxy there (F-b0-ga-sock).
+	return nil, "unix", nil
 }
 
 func (l *LimaAcDriver) Info(_ context.Context) driver.Info {
@@ -199,8 +218,9 @@ func (l *LimaAcDriver) Info(_ context.Context) driver.Info {
 	return info
 }
 
-func (l *LimaAcDriver) SSHAddress(_ context.Context) (string, error) {
-	return "127.0.0.1", nil
+// SSHAddress is the container's address; "127.0.0.1" would be the Mac (F-b0-ssh-loopback).
+func (l *LimaAcDriver) SSHAddress(ctx context.Context) (string, error) {
+	return getSSHAddress(ctx, l.Instance.Name)
 }
 
 // Create stops Lima from downloading images[]: the image is an OCI reference (B2).
