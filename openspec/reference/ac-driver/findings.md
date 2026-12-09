@@ -130,3 +130,99 @@ are the PR #5279 copies under `pkg/driver/ac/`.
   container-based drivers: systemd or OpenRC as entrypoint, `sudo`, `sshfs`, `sshd` started on
   boot listening on 22; user, home and SSH keys provided by Lima; no cloud-init
   [v: its README].
+
+## B0 runs (Intel Mac)
+
+Host: MacBookPro16,2, Core i5-1038NG7, 16 GB, macOS 26.7.3 (25G342); soylent-io/container
+`1.7.1-multiarch.1` (`21ae158`) run from `../container/bin` (install root `../container/`),
+default kernel `vmlinuz-6.18.56-208-debug` (amd64).
+
+- **F-b0-container-intel** — `container run alpine:3.20`: `uname -m` x86_64, kernel 6.18.56,
+  DNS and HTTPS out, a `-v` virtiofs bind mount read and written both ways, `exec` into a
+  detached container; about 6 s per `run` [v: 2026-12-09].
+- **F-b0-list-all** — A stopped container is absent from `container list` and present in
+  `container list --all` with state `stopped` [v: 2026-12-09]. Confirms F-ac-list-all.
+- **F-b0-json-schema** — `container list --format=json` entries are
+  `{configuration, id, status}` with `status` an object `{state, networks, startedDate}` and
+  the address at `status.networks[0].ipv4Address` (`192.168.64.10/24`) [v: 2026-12-09]. The
+  driver's `Container` type expects `status` as a string and `networks[].address` at the top
+  level (`vm_darwin.go:209-213`), so decoding fails and every instance would show as broken
+  [i: not yet run through the driver].
+- **F-b0-ip-changes** — The address changes across `stop`/`start` (`.10` → `.11`) and is
+  empty while stopped [v: 2026-12-09]. Answers Q9: the SSH address must be re-read after each
+  start (`DynamicSSHAddress`); it cannot be cached in the instance.
+- **F-b0-ext-ok** — The spike (`spike/`, PR #5279's code against `lima/v2 v2.3.1`) builds for
+  `darwin/amd64` and `darwin/arm64`; `limactl info` lists `ac` with `LIMA_DRIVERS_PATH` set and
+  no Lima change [v: 2026-12-09]. Confirms F-ext-vmtype. Lima v2.3.1 removed `pkg/ptr`,
+  `ListSnapshots` returns `[]driver.Snapshot`, there is no `limatype.AC` (spike patches).
+- **F-b0-systemd-caps** — `local/lima-ubuntu:24.04` with `--entrypoint /sbin/init`: with
+  `--cap-add ALL --masked-path NONE --read-only-path NONE` systemd is `running` within 1 s and
+  `ssh` is active; without them systemd exits: "Failed to mount tmpfs … on /run: Operation not
+  permitted … Failed to mount API filesystems" [v: 2026-12-09]. Answers Q1 (first half):
+  the flags are required (D-create-not-machine).
+- **F-b0-lima-downloads** — Lima v2.3.1 downloads `images[]` itself into `<instance>/image`
+  before the driver starts, unless `image` or `disk` exists (`pkg/instance/start.go:111-161`);
+  any `scheme://` location passes validation (`pkg/limayaml/validate.go:563`). The spike writes
+  an `image` placeholder in `Create()` for `oci://` locations [v: read, run]. The PR's own
+  `EnsureFs` downloads a second copy to `basedisk` [i].
+- **F-b0-ssh-loopback** — The PR's `SSHAddress()` returns `"127.0.0.1"`: Lima reached the
+  Mac's own sshd (Remote Login on), was refused, and pinned the Mac's host key in the
+  instance's `ssh.known_hosts` [v: `ha.stderr.log`, 2026-12-09]. Fixed in the spike: the
+  container's address from `container list`.
+- **F-b0-boot-order** — With NoCloudInit, Lima's `00-systemd-user-group.sh` runs before the
+  user exists (the PR's `02-no-cloud-init-setup.sh` sorts after it); the PR's
+  `00-disable-networkd-wait-online.sh` masks `systemd-logind`, which makes
+  `20-rootless-base.sh` fail; `boot.sh` ran before dbus was up ("Failed to connect to bus").
+  Any failed script makes `boot.sh` exit 1 and the driver stops the instance [v: 2026-12-09].
+  Spike fixes: rename to `00-00-…`, keep logind, `systemctl is-system-running --wait` first.
+- **F-b0-ntp** — Lima's `00-check-rtc-and-wait-ntp.sh` waits up to ~60 s for NTP and fails:
+  there is no `/dev/rtc0` and `systemd-timesyncd` has `ConditionResult=no` in a container.
+  The guest clock is within 1 s of the host (vminitd) [v: 2026-12-09]. The spike ships a
+  driver script of the same name that exits 0; it overrides Lima's, but the file in
+  `cidata/` is Lima's longer file overwritten in place without truncation (2776 bytes, the
+  spike's script first) [v: `wc -c`] — an upstream bug to report, and a reason not to rely on
+  same-name overrides.
+- **F-b0-instance-up** — Third start (before F-b0-ga-sock's fix): all boot scripts pass; `limactl shell` as uid 501 with
+  passwordless `sudo`, x86_64, HTTPS out; SSH to `192.168.64.18:22`; about 60 s per start,
+  most of it waiting for the guest agent [v: 2026-12-09].
+- **F-b0-ga-sock** — The instance came up `degraded` ("guest agent does not seem to be
+  running"): Lima's external-driver server binds its own proxy on `ga.sock` whenever the
+  driver's `GuestAgentConn` returns a connection type other than `"unix"`
+  (`pkg/driver/external/server/methods.go:94-125`), even with no connection, while the host
+  agent's SSH forward already holds `ga.sock` ("bind: address already in use"). The PR returned
+  `nil, "", nil`; returning `nil, "unix", nil` fixes it [v: run 2026-12-09]. Upstream: the
+  server should skip the proxy when the connection is nil.
+- **F-b0-inet-diag** — With the guest agent connected, no ports are forwarded: the guest
+  agent lists sockets only through netlink `SOCK_DIAG`
+  (`pkg/guestagent/sockets/sockets_linux.go:100`), and container's default kernel (kata
+  `vmlinuz-6.18.56-208-debug`) has `# CONFIG_INET_DIAG is not set`, so `Info` and events are
+  empty, with no error [v: `/proc/config.gz`, guest agent debug log]. Guest ports are reachable
+  at the container's address from the Mac [v: curl]. Containerization's own kernel config has
+  `CONFIG_INET_DIAG=y` (`kernel/config-*`); with the Intel port's bzImage
+  (`../containerization/kernel/vmlinuz-x86_64`, 6.18.5) passed as `container create --kernel`,
+  a guest `http.server` on 8091 answers on the Mac's `127.0.0.1:8091` within 3 s
+  ("Forwarding TCP from 0.0.0.0:8091") [v: run 2026-12-09]. Upstream: a `/proc/net/tcp`
+  fallback in the guest agent.
+- **F-b0-orphan** — The VM lives in container's daemon, not in the driver process: when the
+  host agent dies, `limactl stop -f` (`instance.StopForcibly`) kills the driver and cleans
+  files but leaves the container running, and Lima then reports `Running` from the driver and
+  refuses to start. Spike fix: `InspectStatus` reports `Stopped` when the container runs and
+  `HostAgentPID == 0`; `Start` restarts such a container [v: run 2026-12-09].
+- **F-b0-cidata-mount** — cidata mounted read-only
+  (`--mount type=virtiofs,source=<inst>/cidata,target=/mnt/lima-cidata,readonly`) works:
+  `boot.sh` runs from it, the mount is `ro`, start to READY 9.8 s [v: run 2026-12-09]. Answers Q2.
+- **F-b0-shell** — `limactl shell`: user `fjoe` uid 501, home `/home/fjoe.guest`, passwordless
+  `sudo`, DNS via the vmnet gateway `192.168.64.1`, HTTPS out; no host mounts (none passed,
+  F-ac-mounts) [v: run 2026-12-09].
+- **F-b0-host-address** — `host.lima.internal` is `192.168.5.2` (Lima's user-mode network
+  address), which does not exist on vmnet; the Mac answers on the gateway `192.168.64.1`
+  [v: TCP probe to the Mac's sshd from the guest].
+- **F-b0-cycle** — `limactl stop`: Lima `Stopped`, container `stopped`; `limactl start`: READY in
+  5.9 s without recreating, home kept, address changed `.25` → `.26` and Lima followed it;
+  `limactl delete`: container removed, image kept [v: run 2026-12-09].
+- **F-b0-start-times** — Fresh instance from a local image to READY: 8.7–9.8 s with the
+  Containerization kernel; restart 5.9 s [v: `time`].
+- **F-b0-stop-on-exit** — When the host agent exits, the driver stops the container
+  (`provisionVM`'s goroutine), and the driver process ignored SIGTERM until SIGKILL 19 s later;
+  `limactl list` showed `Running` for the stopped container [v: 2026-12-09].
+

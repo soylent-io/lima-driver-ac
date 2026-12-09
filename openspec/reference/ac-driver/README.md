@@ -68,12 +68,12 @@ a Docker API on Apple `container` (socktainer's job); snapshots and GUI (not off
 
 | Q | Question | Blocks | How to answer |
 |---|---|---|---|
-| Q1 | Does a systemd image boot as an Apple container with `container machine`'s flags, and does Lima's `boot.sh` finish (user, SSH, guest agent)? | B0, B3 | B0: start an Ubuntu instance on each host |
-| Q2 | Can the cidata directory be mounted (virtiofs, read-only) now, or is copying it still needed (F-ac-cidata-copy)? | B0, B4 | B0: mount it with `-v` and run `boot.sh` from it |
+| Q1 | Does a systemd image boot as an Apple container with `container machine`'s flags, and does Lima's `boot.sh` finish (user, SSH, guest agent)? | B0, B3 | **Answered on Intel:** the flags are required (F-b0-systemd-caps); `boot.sh` finishes after the spike fixes (F-b0-boot-order, F-b0-ntp). Apple silicon open |
+| Q2 | Can the cidata directory be mounted (virtiofs, read-only) now, or is copying it still needed (F-ac-cidata-copy)? | B0, B4 | **Answered:** a read-only virtiofs mount works (F-b0-cidata-mount) |
 | Q3 | How do Lima mounts map: `-v` at create time (mounted before init) with a mount type Lima treats as already mounted, like `wsl2`, or virtiofs tags that Lima's `05-lima-mounts.sh` mounts? | B4 | read `05-lima-mounts.sh` and the WSL2 driver; try both |
-| Q4 | Why does the driver set `SkipSocketForwarding`, and does Lima's SSH socket forwarding of `docker.sock` work without it? `--publish-socket` as fallback | B6 | read hostagent; try with the flag off |
+| Q4 | Why does the driver set `SkipSocketForwarding`, and does Lima's SSH socket forwarding of `docker.sock` work without it? `--publish-socket` as fallback | B6 | read hostagent; try with the flag off. Guest TCP ports forward once the kernel has `CONFIG_INET_DIAG` (F-b0-inet-diag) |
 | Q5 | Do the freezes the Colima maintainer saw on `container` 1.0 (F-colima) reproduce with a long-running instance? | B0, B7 | B0: keep an instance under load for hours; record `container` version |
 | Q6 | Name and home upstream: `ac` or `apple`; external repo or in tree (F-pr5279) | B9 | ask on lima#3788 |
 | Q7 | How is the instance's disk sized? `container` has no rootfs size flag in the command reference (F-create-flags) | B3 | read `container` and Containerization rootfs creation; else a volume for `/` data |
 | Q8 | Which Apple silicon Mac runs B0's and B7's checks, and can it be a self-hosted runner? | B0, B7 | — |
-| Q9 | Does the container keep its IP across stop/start, or must Lima re-query it (`DynamicSSHAddress`)? | B3 | B0: stop/start and compare |
+| Q9 | Does the container keep its IP across stop/start, or must Lima re-query it (`DynamicSSHAddress`)? | B3 | **Answered:** it changes on every start; re-read it after start (F-b0-ip-changes) |

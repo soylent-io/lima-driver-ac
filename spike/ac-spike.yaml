@@ -1,0 +1,14 @@
+# B0 spike template: Lima-ready Ubuntu 24.04 built locally (spike/image), no mounts yet (B4).
+vmType: ac
+cpus: 2
+memory: 2GiB
+images:
+- location: "oci://local/lima-ubuntu:24.04"
+  arch: "x86_64"
+- location: "oci://local/lima-ubuntu:24.04"
+  arch: "aarch64"
+mountType: virtiofs
+mounts: []
+containerd:
+  system: false
+  user: false
