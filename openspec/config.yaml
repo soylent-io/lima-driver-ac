@@ -1,0 +1,26 @@
+schema: spec-driven
+
+context: |
+  soylent-io/lima-driver-ac: a Lima external VM driver (Go, `lima-driver-ac`,
+  `vmType: ac`) that runs a Lima instance as an Apple `container` (one
+  Virtualization.framework VM per container). Lima talks to it over gRPC
+  (`github.com/lima-vm/lima/v2/pkg/driver/external/server`); the driver drives
+  the `container` CLI. On Intel Macs `container` is the soylent-io/container
+  fork (sibling clone `../container`, Intel work planned in
+  `../containerization/openspec/reference/intel-host/`).
+
+  The work is done in the blocks of openspec/reference/ac-driver/README.md;
+  facts read from code and upstream are in findings.md there, choices in
+  decisions.md. One change per block, created when the block starts and
+  archived when it is merged; main specs state only what is built.
+
+rules:
+  proposal:
+    - A change names its block, links the findings it acts on, and updates its row in reference/ac-driver/README.md in the same commit
+    - Say which repository each part lands in (lima-driver-ac, container, or upstream lima/colima/apple)
+  specs:
+    - A requirement says what holds for a Lima instance with `vmType: ac`; it names the host architecture when it holds on one only
+  tasks:
+    - A task that boots an instance names the host it needs (Intel Mac or Apple silicon Mac); nothing is marked done from a run on the other one
+    - Code taken from lima-vm/lima PRs keeps its authors (commit authorship or Co-authored-by) and SPDX headers (D-attribution)
+    - Tasks never dictate the content of docstrings or code comments; design rationale stays in the change's design.md
