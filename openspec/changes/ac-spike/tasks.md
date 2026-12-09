@@ -17,11 +17,11 @@
 
 ## 3. Run (Apple silicon Mac, Apple's container)
 
-- [ ] 3.1 Repeat 2.1–2.5 with the `darwin/arm64` build and an arm64 image
-- [ ] 3.2 Repeat 2.6
+- [ ] 3.1 Repeat 2.1–2.5 with the `darwin/arm64` build and an arm64 image — moved to B7 (no Apple silicon Mac, Q8)
+- [ ] 3.2 Repeat 2.6 — moved to B7 (Q8)
 
 ## 4. Record
 
-- [ ] 4.1 `findings.md`: what ran, what failed and why, the defects for B2–B4, the patches made in `spike/`
+- [x] 4.1 `findings.md`: what ran, what failed and why, the defects for B2–B4, the patches made in `spike/` (F-b0-*; spike code in commit `ab1008d`)
 - [ ] 4.2 Reference README: answer Q1, Q2, Q5, Q9; link this change's archive in B0's row once merged
 - [ ] 4.3 If an instance cannot boot `boot.sh` as an Apple container: revisit D-create-not-machine (try `container machine`) before starting B1

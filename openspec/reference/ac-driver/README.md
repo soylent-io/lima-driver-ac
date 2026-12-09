@@ -44,7 +44,7 @@ Marks: **[v]** checked, with how; **[i]** inferred; **[?]** to check.
 | B4 | Mounts and cidata: Lima mounts as `container` volumes; cidata mounted instead of copied (Q2, Q3, F-ac-cidata-copy) | lima-driver-ac | B3 | — |
 | B5 | Images: publish Lima-ready images (systemd or OpenRC, `sshd`, `sudo`, `sshfs`) for Ubuntu, Debian, Alpine, Fedora, `linux/arm64` and `linux/amd64` (F-lima-containers, F-machine-image-reqs) | lima-driver-ac | B2 | — |
 | B6 | Templates: `default`, `docker`, `containerd`, `docker-rootful`; socket forwarding for `docker.sock` (Q4, F-ac-skip-socket); kernel features for Docker (F-kernel-docker) | lima-driver-ac | B4, B5 | — |
-| B7 | Tests and CI: unit tests; Lima's `hack/test-templates.sh` and port-forwarding test with `LIMA_DRIVERS_PATH`; self-hosted runners (Q8) | lima-driver-ac | B3 | — |
+| B7 | Tests and CI: unit tests; Lima's `hack/test-templates.sh` and port-forwarding test with `LIMA_DRIVERS_PATH`; self-hosted runners (Q8); B0's Apple silicon runs (`ac-spike` 3.1, 3.2) | lima-driver-ac | B3 | — |
 | B8 | Release: binaries for `darwin/arm64` and `darwin/amd64`, Homebrew formula or tap, docs (install into `libexec/lima` or `LIMA_DRIVERS_PATH`) | lima-driver-ac | B6, B7 | — |
 | B9 | Upstream: report on lima#3788; agree on name and home (Q6); offer as Lima's AC driver or list it in Lima's driver docs | lima | B8 | — |
 | B10 | Colima: `--vm-type ac` (colima#1335) | colima | B8 | — |
