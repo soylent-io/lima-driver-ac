@@ -11,8 +11,9 @@ images:
 - location: "oci://ghcr.io/soylent-io/lima-driver-ac/debian:13"
   arch: "aarch64"
 
-# A guest kernel with CONFIG_INET_DIAG, needed for Lima's port forwarding; container's
-# default kernel lacks it. Containerization's kernel config has it (make -C kernel).
+# Lima's port forwarding needs a guest kernel with CONFIG_INET_DIAG: soylent-io/container's
+# default kernel (1.7.1-multiarch.3 and later) has it, Apple's (Kata) does not; set one here
+# or with `container system kernel set`.
 # vmOpts:
 #   ac:
 #     kernel: "~/path/to/vmlinuz"

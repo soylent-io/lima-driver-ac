@@ -12,7 +12,9 @@ Apple's `container`, built but untested). The plan is in
 
 Needs Lima 2.3.1 or later and `container` on `PATH`: Apple's
 [`container`](https://github.com/apple/container/releases) on Apple silicon,
-[soylent-io/container](https://github.com/soylent-io/container/releases) on Intel.
+[soylent-io/container](https://github.com/soylent-io/container/releases) on Intel. Port
+forwarding needs a guest kernel with `CONFIG_INET_DIAG`: see
+[docs/ac.md](docs/ac.md#which-container) (one command with Apple's `container`).
 
 Homebrew:
 
@@ -50,11 +52,11 @@ make build                      # _output/{amd64,arm64}/lima-driver-ac
 make install PREFIX=/opt/local  # driver into $(PREFIX)/libexec/lima, templates into share/lima
 make dist                       # dist/release: the release tarballs and SHA256SUMS
 make test lint                  # golangci-lint 2.16 or later for Go 1.27
-AC_KERNEL=~/path/to/vmlinuz make test-templates  # Lima's template tests; boots instances
+make test-templates              # Lima's template tests; boots instances
 ```
 
-`make test-templates` runs Lima's own `hack/test-templates.sh` against the `ac` templates, with
-a guest kernel that has `CONFIG_INET_DIAG` (see `hack/test-templates.sh`).
+`make test-templates` runs Lima's own `hack/test-templates.sh` against the `ac` templates; the
+guest kernel needs `CONFIG_INET_DIAG` (`AC_KERNEL`, see `hack/test-templates.sh`).
 
 Releases are built by `.github/workflows/release.yml` from a `v*` tag.
 

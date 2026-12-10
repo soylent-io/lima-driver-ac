@@ -164,9 +164,6 @@ func (l *LimaAcDriver) Start(ctx context.Context) (chan error, error) {
 		if err != nil {
 			return nil, err
 		}
-		if opts.Kernel == "" {
-			logrus.Warn("vmOpts.ac.kernel is not set: guest ports are not forwarded on container's default kernel (no CONFIG_INET_DIAG)")
-		}
 		mounts := hostMounts(l.Instance.Config, l.Instance.Dir)
 		if err := ensureMountSources(mounts); err != nil {
 			return nil, err

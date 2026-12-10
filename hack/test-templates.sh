@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs Lima's hack/test-templates.sh (from a Lima checkout of the version in go.mod) against
 # the ac templates, with the driver from _output/<arch> (make build first).
-#   AC_KERNEL   guest kernel with CONFIG_INET_DIAG (required: the port forwarding check)
+#   AC_KERNEL   guest kernel with CONFIG_INET_DIAG, when container's default kernel lacks it
+#               (the port forwarding checks need it)
 #   LIMA_SRC    Lima checkout (default: .cache/lima-src, cloned at the go.mod version)
 #   LIMA_HOME   default ~/.lima-ac-test, so that instance names do not clash
 #   AC_KEEP     non-empty: do not delete the instances
@@ -10,8 +11,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
 
-: "${AC_KERNEL:?set AC_KERNEL to a guest kernel with CONFIG_INET_DIAG}"
-AC_KERNEL=$(cd "$(dirname "$AC_KERNEL")" && pwd)/$(basename "$AC_KERNEL")
+if [ -n "${AC_KERNEL:-}" ]; then
+	AC_KERNEL=$(cd "$(dirname "$AC_KERNEL")" && pwd)/$(basename "$AC_KERNEL")
+fi
 lima_version=$(go list -m -f '{{.Version}}' github.com/lima-vm/lima/v2)
 : "${LIMA_SRC:=$root/.cache/lima-src}"
 if [ ! -d "$LIMA_SRC" ]; then
@@ -53,8 +55,10 @@ failed=()
 for t in "${templates[@]}"; do
 	name=$(test_name "$t")
 	file=$work/$name.yaml
-	printf 'base: %s\nvmOpts:\n  ac:\n    kernel: %s\n' "$root/templates/$t.yaml" "$AC_KERNEL" |
-		limactl tmpl copy --embed - "$file"
+	{
+		printf 'base: %s\n' "$root/templates/$t.yaml"
+		[ -z "${AC_KERNEL:-}" ] || printf 'vmOpts:\n  ac:\n    kernel: %s\n' "$AC_KERNEL"
+	} | limactl tmpl copy --embed - "$file"
 	echo "=== $t (as $name)"
 	if ! "$lima_test" "$file"; then
 		failed+=("$t")

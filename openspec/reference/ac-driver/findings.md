@@ -363,5 +363,12 @@ all; Lima 2.3 has no `FillConfig`.
   (with an image already pulled, or with no backend listening: the close propagates). Lima's
   own vmTypes reach the guest agent over vsock; `ac` uses `ga.sock` forwarded over SSH. Next:
   run the test with `LIMA_SSH_PORT_FORWARDER=true`, and a `vz` template through the same
-  harness, to tell an `ac`-specific cause from a Lima one.
+  harness, to tell an `ac`-specific cause from a Lima one. Still there with soylent-io/container
+  1.7.1-multiarch.3 (pinned vmnet bridges, default kernel with `CONFIG_INET_DIAG`), so not
+  the network bug apple/container#2051 [v: 3 of 3 templates, 2026-12-10].
+- **F-b7-default-kernel** — soylent-io/container 1.7.1-multiarch.3's default kernel
+  (Containerization's 6.18.67) has `CONFIG_INET_DIAG`: `template:ac` without
+  `vmOpts.ac.kernel` forwards a guest listener on 8091 to `127.0.0.1:8091` [v: 2026-12-10].
+  The driver no longer warns when `vmOpts.ac.kernel` is unset; docs/ac.md says which
+  `container` and kernel to use, with Apple's `container` on Apple silicon (untested, Q8).
 

@@ -5,6 +5,74 @@
 `ac` runs a Lima instance as an Apple container: one Virtualization.framework VM created by
 `container` from an OCI image, with the image's `/sbin/init` as PID 1.
 
+## Which `container`
+
+The driver runs every instance with the `container` CLI on `PATH`. Lima's port forwarding needs
+a guest kernel with `CONFIG_INET_DIAG` (its guest agent finds listening ports through netlink
+`sock_diag`, lima-vm/lima#5992). Without it instances still work, but guest ports are only
+reachable at the instance's own address, not at `127.0.0.1` on the Mac.
+
+| Mac | `container` | Kernel with `CONFIG_INET_DIAG` |
+|---|---|---|
+| Intel | [soylent-io/container](https://github.com/soylent-io/container/releases) 1.7.1-multiarch.3 or later | the default |
+| Apple silicon | Apple's [`container`](https://github.com/apple/container/releases) 1.7.1 or later | set it once (below) |
+
+Check the kernel in use:
+
+```bash
+container run --rm alpine sh -c 'uname -r; zcat /proc/config.gz | grep CONFIG_INET_DIAG='
+```
+
+### Intel: soylent-io/container
+
+Install `container-<version>-x86_64-installer-signed.pkg` from the release, then:
+
+```bash
+container system start --enable-kernel-install
+container system kernel set --recommended   # after upgrading from 1.7.1-multiarch.2 or earlier
+```
+
+Its default kernel is Containerization's 6.18 kernel, built with `CONFIG_INET_DIAG`; its
+vmnet networks also keep their bridge pinned (apple/container#2051; #2357 and #2633).
+
+### Apple silicon: Apple's `container`
+
+Install the signed package from Apple's release and run `container system start`; it installs
+Kata's kernel, which lacks `CONFIG_INET_DIAG`. Make the same Containerization kernel the
+default for all containers (it is published by soylent-io/containerization for arm64):
+
+```bash
+v=6.18.67-cz-0.60.0-multiarch.2
+container system kernel set --arch arm64 \
+  --tar "https://github.com/soylent-io/containerization/releases/download/0.60.0-multiarch.2/kernel-$v-arm64.tar.zst" \
+  --digest sha256:06367b96a48a3361ed100c51676baa34a926f0cf352f9cc7c5faa41e63a767ad \
+  --binary "vmlinux-$v"
+```
+
+This step is not needed once Apple's `container` installs a kernel with `CONFIG_INET_DIAG`:
+either Kata enables it ([kata-containers#14669](https://github.com/kata-containers/kata-containers/pull/14669))
+and `container` moves to that Kata release, or `container` defaults to Containerization's kernel
+([apple/container#2632](https://github.com/apple/container/pull/2632)). Both are open.
+
+`container system kernel set --recommended` goes back to Apple's kernel. To use the kernel for
+Lima instances only, extract `vmlinux-…` from the archive and set it per instance instead:
+
+```yaml
+vmOpts:
+  ac:
+    kernel: "~/path/to/vmlinux-6.18.67-cz-0.60.0-multiarch.2"
+```
+
+Apple's `container` does not pin vmnet bridges: on macOS 26 a network can lose its route to the
+Mac ([apple/container#2051](https://github.com/apple/container/issues/2051)).
+`container system stop` and `container system start` recover it. Fixed by
+[apple/container#2357](https://github.com/apple/container/pull/2357) and
+[#2633](https://github.com/apple/container/pull/2633) (open), and in the macOS 27.3 beta.
+
+**Not tested:** no Apple silicon Mac was available (Q8 in
+[the plan](../openspec/reference/ac-driver/README.md)); the arm64 driver, images and kernel are
+built and published, but untested.
+
 ## Images
 
 `images[].location` is an OCI reference with the `oci://` scheme, one per arch; Lima does not
@@ -42,7 +110,7 @@ Deleting the instance keeps the image.
 
 The Docker templates take Lima's own provisioning and socket forward
 (`<instance>/sock/docker.sock`). Ports published with `docker run -p` reach the Mac through
-Lima's port forwarding, which needs `vmOpts.ac.kernel` (below).
+Lima's port forwarding, which needs a guest kernel with `CONFIG_INET_DIAG` (below).
 
 `mountType` defaults to `virtiofs`.
 
@@ -55,9 +123,12 @@ vmOpts:
 ```
 
 `kernel` is passed to `container create --kernel`. Lima's guest agent finds listening ports
-through netlink `sock_diag`, which needs `CONFIG_INET_DIAG`; container's default kernel does
-not have it, so without this option guest ports are not forwarded to the Mac (they are still
-reachable at the instance's address). Containerization's `kernel/` config enables it.
+through netlink `sock_diag`, which needs `CONFIG_INET_DIAG`. soylent-io/container's default
+kernel has it since 1.7.1-multiarch.3 (Containerization's 6.18 kernel); Apple's `container`
+installs Kata's kernel, which does not. Without it, guest ports are not forwarded to the Mac
+(they are still reachable at the instance's address): set `kernel` here, or make a kernel with
+it the default with `container system kernel set` ([Which `container`](#which-container)). Lima only
+warns (lima-vm/lima#5992).
 
 ## Mounts
 
