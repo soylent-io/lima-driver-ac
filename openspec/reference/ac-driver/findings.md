@@ -234,7 +234,8 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
   Lima v2.3.1 never calls a driver's `FillConfig` (no call site in `pkg/` or `cmd/`) and has
   no `mountType` default for an external vmType (`pkg/limayaml/defaults.go:715`), so
   `mountType` stays nil (F-b6-fillconfig) [v: `limactl create`, grep]. Upstream bug; every `ac`
-  template sets `mountType`.
+  template sets `mountType`. Corrected again in B8 (F-b8-configure): the driver's error after
+all; Lima 2.3 has no `FillConfig`.
 
 ## B3
 
@@ -299,6 +300,7 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
 
 - **F-b6-fillconfig** — Lima v2.3.1 does not call `FillConfig` on any driver: defaults a driver
   sets there never apply [v: `grep -rn "\.FillConfig("` in `pkg/` and `cmd/`: none].
+  Superseded by F-b8-configure: the method no longer exists in Lima 2.3.
 - **F-b6-socket** — With `SkipSocketForwarding` off, Lima forwards `docker.sock` over SSH to
   `<instance>/sock/docker.sock`; the Docker CLI on the Mac runs containers, builds and
   publishes ports through it [v: run 2026-12-10]. Answers Q4.
@@ -316,3 +318,19 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
   `docker run hello-world`, `docker build`, and `-p` ports on the Mac's `127.0.0.1` (within
   1 s) for rootful and rootless; `nerdctl run hello-world` rootless [v: run 2026-12-10].
 
+## B8
+
+- **F-b8-configure** — Lima v2.3 removed `Driver.FillConfig` and merged it into `Configure`
+  (Lima's `website/content/en/docs/releases/breaking.md`); built-in drivers fill `vmType` and
+  `mountType` there (`pkg/driver/vz/vz_driver_darwin.go` `fillConfig`), and the external
+  server returns the instance JSON the driver changed (`pkg/driver/external/server/methods.go`
+  `Configure`). `limayaml.Validate(..., warn=true)` runs after `Configure`
+  (`pkg/instance/create.go:96-100`). The `FillConfig` this driver took from PR #5279 was dead
+  code, so `mountType` stayed nil; the driver now fills its defaults in `Configure`
+  [v: `TestConfigureFillsDefaults`]. Not a Lima bug; dropped from B9.
+- **F-b8-install-paths** — Lima finds an external driver in `<prefix>/libexec/lima` and, for
+  Homebrew, `<prefix>/lib/lima`, for each prefix of `limactl` (its `argv[0]` directory and
+  resolved path), and templates in `<prefix>/share/lima/templates`
+  (`pkg/usrlocal.LibexecLima`, `ShareLima`, `pkg/templatestore`) [v: a `make dist` tarball
+  extracted next to a `limactl` symlink: `vmTypes` lists `ac`, `template:ac` and
+  `template:ac-docker` resolve].

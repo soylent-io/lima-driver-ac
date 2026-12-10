@@ -37,6 +37,9 @@ func New() *LimaAcDriver {
 }
 
 func (l *LimaAcDriver) Configure(_ context.Context, inst *limatype.Instance) (*driver.ConfiguredDriver, error) {
+	if inst.Config != nil {
+		fillConfig(inst.Config)
+	}
 	l.Instance = inst
 	l.SSHLocalPort = inst.SSHLocalPort
 
@@ -45,11 +48,14 @@ func (l *LimaAcDriver) Configure(_ context.Context, inst *limatype.Instance) (*d
 	}, nil
 }
 
-func (l *LimaAcDriver) FillConfig(ctx context.Context, cfg *limatype.LimaYAML, _ string) error {
+// fillConfig sets the driver's defaults; Lima returns them to limactl with Configure's reply.
+func fillConfig(cfg *limatype.LimaYAML) {
 	if cfg.VMType == nil {
 		cfg.VMType = ptrOf[limatype.VMType](vmType)
 	}
-	return validateConfig(ctx, cfg)
+	if cfg.MountType == nil {
+		cfg.MountType = ptrOf[limatype.MountType](limatype.VIRTIOFS)
+	}
 }
 
 // Validate also runs in `limactl start`'s own process, so its warnings reach the user

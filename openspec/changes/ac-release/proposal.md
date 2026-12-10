@@ -13,6 +13,8 @@ templates reachable as `template:ac`; B9 (upstream) and B10 (Colima) point at a 
 - Homebrew tap `soylent-io/homebrew-tap` with `Formula/lima-driver-ac.rb` (repository:
   homebrew-tap), checked by its own workflow on a macOS runner.
 - README: install with Homebrew, a tarball (MacPorts or `/usr/local`), or `LIMA_DRIVERS_PATH`.
+- The driver fills its defaults in `Configure` (F-b8-configure), so `mountType` is optional.
+- CI: tests and lint on Intel and Apple silicon runners.
 - Release v0.1.0.
 
 ## Capabilities

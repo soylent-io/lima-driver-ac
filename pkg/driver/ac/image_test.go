@@ -5,6 +5,7 @@ package ac
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -94,7 +95,7 @@ func TestCreateArgs(t *testing.T) {
 }
 
 func TestValidateRequiresOCI(t *testing.T) {
-	arch := limatype.X8664
+	arch := limatype.NewArch(runtime.GOARCH)
 	cfg := &limatype.LimaYAML{Arch: &arch, Images: []limatype.Image{image(arch, "https://example.com/rootfs.tar")}}
 	if err := ValidateContainerDriverConfig(cfg, vmType, []limatype.MountType{limatype.VIRTIOFS}); err == nil {
 		t.Fatal("want an error for a tarball location")
