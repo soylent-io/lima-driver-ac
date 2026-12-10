@@ -13,6 +13,8 @@
 # limitations under the License.
 
 KSOURCE ?= https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.67.tar.xz
+# From kernel.org's signed sha256sums.asc; bump with KSOURCE.
+KSOURCE_SHA256 ?= 5101aecb9198c8153f6915b5f5186333b8e5f01b7f19ae465f39c14dc3a0a54c
 KIMAGE ?= kernel-build:0.1
 MAKEFILE_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 TARGET_ARCH ?=
@@ -56,6 +58,7 @@ kernel-build:
 ifeq (,$(wildcard $(MAKEFILE_DIR)/source.tar.xz))
 	curl -fSsL -o $(MAKEFILE_DIR)/source.tar.xz.tmp ${KSOURCE} && mv $(MAKEFILE_DIR)/source.tar.xz.tmp $(MAKEFILE_DIR)/source.tar.xz
 endif
+	echo "$(KSOURCE_SHA256)  $(MAKEFILE_DIR)/source.tar.xz" | shasum -a 256 -c -
 	$(LINUX_RUNNER) run --rm \
 		$(if $(filter container,$(LINUX_RUNNER)),--cpus 8 --memory 16g,) \
 		-v $(MAKEFILE_DIR):/kernel \

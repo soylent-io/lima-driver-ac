@@ -9,7 +9,8 @@ The configs and build files come from Apple's
 headers), by way of soylent-io/containerization:
 
 - `config-arm64`, `config-x86_64`: the kernel `CONFIG_` options per arch.
-- `Makefile`: the kernel version and source URL (`KSOURCE`), and where the build runs.
+- `Makefile`: the kernel version, source URL and its SHA-256 (`KSOURCE`, `KSOURCE_SHA256`), and
+  where the build runs.
 - `build.sh`: the build; `image/`: the build image with the cross toolchains.
 
 ## Releases
