@@ -26,6 +26,10 @@ release and digests; the `.sha256` files are for manual checks):
 
 The kernel source is the kernel.org tarball named by `KSOURCE`; the release notes say so.
 
+A rebuild always gets a new tag (`-ac.<n+1>`) and a new pin in `kernel.go`: never re-upload the
+assets of a released tag, because Lima's cache would then reject the changed digest for
+everyone who downloaded the old one.
+
 ## Building locally
 
 `make -C kernel TARGET_ARCH=<arm64|x86_64>` builds in a container (`LINUX_RUNNER=docker`, the
