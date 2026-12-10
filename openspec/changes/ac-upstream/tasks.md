@@ -4,10 +4,16 @@
 - [x] 1.2 lima#5883 comment: nil `conn` from `GuestAgentConn` (https://github.com/lima-vm/lima/issues/5883#issuecomment-7582971253)
 - [x] 1.3 lima#5992: `CONFIG_INET_DIAG` (https://github.com/lima-vm/lima/issues/5992)
 
-## 2. Pull request (lima-vm/lima)
+## 2. Pull requests (lima-vm/lima), from soylent-io/lima
 
-- [x] 2.1 Branch `soylent-io/lima:cidata-driver-boot-script-override`: a driver boot script replaces Lima's of the same path; unit test; `go test ./pkg/cidata`, golangci-lint clean
-- [ ] 2.2 Human review, `git commit --amend -s`, PR text by the submitter, PR opened
+Each branch went through `/simplify` and `/code-review --fix` until a round found nothing new;
+Go tests and golangci-lint pass (Linux tests on the build host).
+
+- [x] 2.1 `cidata-driver-boot-script-override`: a driver boot script replaces Lima's of the same path (F-b0-ntp)
+- [x] 2.2 `guestagent-proc-net-fallback`: `/proc/net` when sock_diag fails (lima#5992)
+- [x] 2.3 `external-server-nil-ga-conn`: no `ga.sock` proxy for a nil conn (lima#5883)
+- [ ] 2.4 Human review, DCO sign-off and PR text by the submitter, PRs opened (Lima's AI contribution rules)
+- [ ] 2.5 Intel Mac: the `/proc/net` fallback forwards a port with `container`'s default kernel (lima-guestagent from 2.2)
 
 ## 3. Follow-up
 
