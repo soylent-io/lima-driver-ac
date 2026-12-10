@@ -17,7 +17,7 @@ IMAGES ?=
 ARCHES = amd64 arm64
 OUT = _output
 
-.PHONY: all build install dist test lint lint-go lint-sh images publish-images clean
+.PHONY: all build install dist test test-templates lint lint-go lint-sh images publish-images clean
 
 all: build
 
@@ -50,13 +50,17 @@ dist: build
 test:
 	GOOS=darwin $(GO) test ./...
 
+# Lima's template tests against the ac templates; boots instances (see hack/test-templates.sh).
+test-templates: build
+	hack/test-templates.sh $(TEMPLATES)
+
 lint: lint-go lint-sh
 
 lint-go:
 	GOOS=darwin $(GOLANGCI_LINT) run ./...
 
 lint-sh:
-	$(SHELLCHECK) pkg/driver/ac/boot.Linux/*.sh
+	$(SHELLCHECK) pkg/driver/ac/boot.Linux/*.sh pkg/driver/ac/cidata-override/*/*.sh hack/*.sh
 
 images:
 	ssh $(IMAGE_HOST) mkdir -p $(IMAGE_SRC)

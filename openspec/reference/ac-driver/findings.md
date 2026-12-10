@@ -343,3 +343,25 @@ all; Lima 2.3 has no `FillConfig`.
   `<instance>/cidata` (Lima writes cidata before calling the driver) [v: READY, the guest's
   `/mnt/lima-cidata` copy is the driver's]. Upstream fix: lima-vm/lima#5993.
 
+## B7
+
+- **F-b7-proxy** — Lima's template test found that proxy variables in the guest pointed at
+  Lima's user-mode host address (`networks.SlirpGateway`, 192.168.5.2): Lima replaces
+  `localhost` in `*_proxy` with it. For an Apple container the Mac is the vmnet gateway.
+  `07-zz-ac-proxy-address.sh` rewrites it in `/etc/environment` after Lima's
+  `07-etc-environment.sh` [v: proxy check passes, `FTP_PROXY=http://192.168.64.1:2121`].
+- **F-b7-hostip** — Lima's `hack/test-templates.sh` takes the first macOS interface with an
+  address as the host's LAN IP; on this Mac that is Thunderbolt Bridge (172.16.0.1, no link),
+  which the Mac cannot reach even for its own listener. The wrapper uses the default route's
+  interface instead [v: Python listener on 0.0.0.0, curl to each address].
+- **F-b7-first-conn-hang** — Open. In Lima's template test the first connection to a newly
+  forwarded container port (`nerdctl`/`docker run -p`, TCP or UDP), made as soon as the
+  container starts, hangs: Lima opens the host listener and a gRPC tunnel
+  (`tcp-127.0.0.1:8080-1`) that does not complete; that tunnel closed only hours later when
+  other traffic used the port. Later connections work, and the port works from the guest
+  [v: 5 of 6 test runs on 2026-12-10, kept instance with `AC_KEEP=1`]. Not reproduced by hand
+  (with an image already pulled, or with no backend listening: the close propagates). Lima's
+  own vmTypes reach the guest agent over vsock; `ac` uses `ga.sock` forwarded over SSH. Next:
+  run the test with `LIMA_SSH_PORT_FORWARDER=true`, and a `vz` template through the same
+  harness, to tell an `ac`-specific cause from a Lima one.
+
