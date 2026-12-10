@@ -10,10 +10,12 @@ Each branch went through `/simplify` and `/code-review --fix` until a round foun
 Go tests and golangci-lint pass (Linux tests on the build host).
 
 - [x] 2.1 `cidata-driver-boot-script-override`: a driver boot script replaces Lima's of the same path (F-b0-ntp)
-- [x] 2.2 `guestagent-proc-net-fallback`: `/proc/net` when sock_diag fails (lima#5992)
+- [x] 2.2 `guestagent-sock-diag-warning`: warn once when sock_diag fails (lima#5992, the maintainer's option 1)
+- [x] 2.2b `guestagent-proc-net-fallback` (stacked on 2.2): `/proc/net` fallback; not submitted, the maintainer declined the parser
 - [x] 2.3 `external-server-nil-ga-conn`: no `ga.sock` proxy for a nil conn (lima#5883)
 - [ ] 2.4 Human review, DCO sign-off and PR text by the submitter, PRs opened (Lima's AI contribution rules)
-- [ ] 2.5 Intel Mac: the `/proc/net` fallback forwards a port with `container`'s default kernel (lima-guestagent from 2.2)
+- [x] 2.5 lima#5992 comment: `ac` ships a guest kernel with `CONFIG_INET_DIAG` (https://github.com/lima-vm/lima/issues/5992#issuecomment-7585627545)
+- [ ] 2.6 soylent-io/container: default kernel with `CONFIG_INET_DIAG` (containerization fork's kernel), handed to the container session
 
 ## 3. Follow-up
 
