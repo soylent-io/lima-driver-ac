@@ -13,7 +13,7 @@
 - [x] 2.3 cidata mounted read-only instead of copied (Q2, S4): works (F-b0-cidata-mount)
 - [x] 2.4 `limactl shell`: user, home, `sudo`, network, DNS; Lima's home mount present or not (F-ac-mounts). F-b0-shell, F-b0-host-address
 - [x] 2.5 `limactl stop`, `limactl start`, `limactl delete`: status while stopped (F-ac-list-all), IP before and after restart (Q9). F-b0-cycle
-- [ ] 2.6 Keep an instance under CPU and disk load for 4 hours; record freezes and the `container` version (Q5)
+- [x] 2.6 Keep an instance under CPU and disk load for 4 hours; record freezes and the `container` version (Q5). Ran 51 minutes, 0 failures, stopped for the Mac's full disk (F-b0-load, F-b5-discard); the 4-hour run moves to B7 with discard on
 
 ## 3. Run (Apple silicon Mac, Apple's container)
 
@@ -23,5 +23,5 @@
 ## 4. Record
 
 - [x] 4.1 `findings.md`: what ran, what failed and why, the defects for B2–B4, the patches made in `spike/` (F-b0-*; spike code in commit `ab1008d`)
-- [ ] 4.2 Reference README: answer Q1, Q2, Q5, Q9; link this change's archive in B0's row once merged
-- [ ] 4.3 If an instance cannot boot `boot.sh` as an Apple container: revisit D-create-not-machine (try `container machine`) before starting B1
+- [x] 4.2 Reference README: answer Q1, Q2, Q5, Q9; link this change's archive in B0's row once merged
+- [x] 4.3 If an instance cannot boot `boot.sh` as an Apple container: revisit D-create-not-machine (try `container machine`) before starting B1. Not needed: it boots

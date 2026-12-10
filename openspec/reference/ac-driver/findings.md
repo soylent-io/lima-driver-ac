@@ -250,3 +250,34 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
   `<instance>/driver.stderr.log`; lines from `FillConfig` and `Validate`, which `limactl` calls
   in its own process, reach the user's terminal [v: run 2026-12-10].
 
+## B5
+
+- **F-b0-load** — Load test (B0 2.6, `spike/hack/loadtest.sh`): two CPU spinners and a 512 MB
+  `dd conv=fsync` loop in the guest, probes every minute, on the Intel Mac with
+  container 1.7.1-multiarch.1: 51 minutes, 0 failures, `limactl shell` 0.4–1.8 s,
+  `container exec` 0.15–0.5 s. Stopped at minute 51 because of F-b5-discard [v: log
+  2026-12-10]. No freeze seen (Q5, partly).
+- **F-b5-discard** — The container's root disk is a sparse file on the Mac that grows with
+  every block the guest writes and never shrinks on its own: after 51 minutes of rewriting a
+  512 MB file it was 58 GB while the guest's `/` used 783 MB, and the Mac's disk was full.
+  `fstrim /` in the guest (`discard_max_bytes` 550829555712) shrank it to 633 MB [v: `du`,
+  `df`, 2026-12-10]. The driver's `boot.Linux/05-ac-discard.sh` remounts `/` with `discard`.
+- **F-b5-boot-stages** — Lima runs `boot.essential.Linux/*` before `boot.Linux/*`; Lima's
+  `10-alpine-prep.sh` (essential) runs `usermod` on the Lima user, so the no-cloud-init user
+  setup must be an essential script. A driver can ship one: `BootScripts()` names of the form
+  `boot.<stage>/<script>` are accepted [v: `pkg/cidata/cidata.go:465-480`, run].
+- **F-b5-alpine-acpid** — Lima's Alpine prep runs `rc-update add acpid` and starts it; the
+  service needs OpenRC's `dev`, which an Apple container does not have (vminitd sets up
+  `/dev`). The Alpine image ships a no-op `acpid` service [v: run].
+- **F-b5-modules-load** — `systemd-modules-load.service` fails in every systemd image (no
+  `/lib/modules`; the kernel has no loadable modules), so systemd reports `degraded`; masked in
+  the images [v: `systemctl --failed`].
+- **F-b5-fedora** — Fedora 45's container image has no `/etc/sysctl.d`, which Lima's
+  `20-rootless-base.sh` writes to; and its systemd was not answering on the bus when
+  `lima-init` first asked, so `is-system-running --wait` returned at once; `lima-init` now
+  retries until systemd answers [v: run].
+- **F-b5-image-build** — `make images` on acola-builder: five images, two arches each, about
+  10 minutes; archives 37 MB (Alpine) to 181 MB (Fedora) [v: 2026-12-10]. Buildah inside an
+  acola session fails: acola's user namespace maps one UID (`lchown /etc/shadow: invalid
+  argument`), so images build over plain SSH.
+
