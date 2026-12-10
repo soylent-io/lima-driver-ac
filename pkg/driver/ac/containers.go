@@ -68,6 +68,16 @@ func withHostAgent(status string, hostAgentPID int) string {
 	return status
 }
 
+// containerGateway is the gateway of the container's first network: the Mac's address on it.
+func containerGateway(c containerEntry) string {
+	for _, n := range c.Status.Networks {
+		if gw, _, _ := strings.Cut(n.IPv4Gateway, "/"); gw != "" {
+			return gw
+		}
+	}
+	return ""
+}
+
 // containerAddress is the container's IPv4 address without its prefix length.
 func containerAddress(c containerEntry) string {
 	for _, n := range c.Status.Networks {

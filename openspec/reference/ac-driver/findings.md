@@ -348,8 +348,12 @@ all; Lima 2.3 has no `FillConfig`.
 - **F-b7-proxy** — Lima's template test found that proxy variables in the guest pointed at
   Lima's user-mode host address (`networks.SlirpGateway`, 192.168.5.2): Lima replaces
   `localhost` in `*_proxy` with it. For an Apple container the Mac is the vmnet gateway.
-  `07-zz-ac-host-address.sh` (merged with the host.lima.internal fix) rewrites it in `/etc/environment` after Lima's
-  `07-etc-environment.sh` [v: proxy check passes, `FTP_PROXY=http://192.168.64.1:2121`].
+  `Start` now rewrites Lima's user-mode address in the instance's `cidata` (`lima.env`
+  `LIMA_CIDATA_SLIRP_GATEWAY`, `etc_environment` proxy URLs) to the container's gateway after
+  `startVM` and before `boot.sh` reads them, so Lima's own `06-etc-hosts.sh` and
+  `07-etc-environment.sh` write the right values and provisioning sees them too (the boot
+  scripts that patched `/etc/hosts` and `/etc/environment` afterwards are gone)
+  [v: `host.lima.internal`, `ftp_proxy` and the cidata files carry 192.168.64.1, 2026-12-10].
 - **F-b7-hostip** — Lima's `hack/test-templates.sh` takes the first macOS interface with an
   address as the host's LAN IP; on this Mac that is Thunderbolt Bridge (172.16.0.1, no link),
   which the Mac cannot reach even for its own listener. The wrapper uses the default route's

@@ -127,6 +127,23 @@ func getAcStatus(ctx context.Context, instName string) (string, error) {
 	return limaStatus(c, found), nil
 }
 
+// getGateway is the Mac's address on the container's network.
+func getGateway(ctx context.Context, instName string) (string, error) {
+	list, err := listContainers(ctx)
+	if err != nil {
+		return "", err
+	}
+	c, found := findContainer(list, "lima-"+instName)
+	if !found {
+		return "", fmt.Errorf("container lima-%s not found", instName)
+	}
+	gw := containerGateway(c)
+	if gw == "" {
+		return "", fmt.Errorf("container lima-%s has no gateway", instName)
+	}
+	return gw, nil
+}
+
 // getSSHAddress is the container's own address; it changes on every start (F-b0-ip-changes).
 func getSSHAddress(ctx context.Context, instName string) (string, error) {
 	list, err := listContainers(ctx)

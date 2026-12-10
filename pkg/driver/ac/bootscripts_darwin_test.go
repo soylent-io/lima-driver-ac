@@ -17,7 +17,6 @@ func TestBootScripts(t *testing.T) {
 		"boot.Linux/00-disable-networkd-wait-online.sh",
 		"boot.Linux/05-ac-discard.sh",
 		"boot.Linux/05-ac-modules-builtin.sh",
-		"boot.Linux/07-zz-ac-host-address.sh",
 	} {
 		if len(scripts[want]) == 0 {
 			t.Errorf("missing or empty %s", want)

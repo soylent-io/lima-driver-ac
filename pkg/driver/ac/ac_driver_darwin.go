@@ -191,6 +191,13 @@ func (l *LimaAcDriver) Start(ctx context.Context) (chan error, error) {
 	if err := startVM(ctx, distroName); err != nil {
 		return nil, err
 	}
+	gw, err := getGateway(ctx, l.Instance.Name)
+	if err != nil {
+		return nil, err
+	}
+	if err := setCIDataHostAddress(l.Instance.Dir, gw); err != nil {
+		return nil, err
+	}
 
 	if err := provisionVM(
 		ctx,

@@ -32,3 +32,36 @@ func TestOverrideCIData(t *testing.T) {
 		t.Fatalf("not replaced:\n%s", b)
 	}
 }
+
+func TestSetCIDataHostAddress(t *testing.T) {
+	instDir := t.TempDir()
+	dir := filepath.Join(instDir, filenames.CIDataISODir)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{
+		"lima.env":        "LIMA_CIDATA_NAME=x\nLIMA_CIDATA_SLIRP_GATEWAY=192.168.5.2\nLIMA_CIDATA_SLIRP_DNS=192.168.5.3\n",
+		"etc_environment": "ftp_proxy=http://192.168.5.2:2121\nhttp_proxy=\"http://192.168.5.2/\"\nhttps_proxy=http://192.168.5.2\nno=http://192.168.5.20:1\n",
+	}
+	for f, c := range files {
+		if err := os.WriteFile(filepath.Join(dir, f), []byte(c), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := setCIDataHostAddress(instDir, "192.168.64.1"); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"lima.env":        "LIMA_CIDATA_NAME=x\nLIMA_CIDATA_SLIRP_GATEWAY=192.168.64.1\nLIMA_CIDATA_SLIRP_DNS=192.168.5.3\n",
+		"etc_environment": "ftp_proxy=http://192.168.64.1:2121\nhttp_proxy=\"http://192.168.64.1/\"\nhttps_proxy=http://192.168.64.1\nno=http://192.168.5.20:1\n",
+	}
+	for f, w := range want {
+		b, err := os.ReadFile(filepath.Join(dir, f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(b) != w {
+			t.Errorf("%s:\ngot  %q\nwant %q", f, b, w)
+		}
+	}
+}

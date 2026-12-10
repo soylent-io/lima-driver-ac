@@ -24,6 +24,9 @@ func TestParseContainers17(t *testing.T) {
 	if !ok || limaStatus(running, ok) != limatype.StatusRunning {
 		t.Fatalf("running: %+v %v", running, ok)
 	}
+	if gw := containerGateway(running); gw != "192.168.64.1" {
+		t.Errorf("gateway = %q", gw)
+	}
 	if addr := containerAddress(running); addr != "192.168.64.27" {
 		t.Fatalf("address: %q", addr)
 	}
