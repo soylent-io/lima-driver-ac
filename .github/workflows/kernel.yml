@@ -1,0 +1,87 @@
+name: kernel
+
+# A tag kernel-<version>-ac.<n> builds the guest kernel for both arches and publishes it as
+# a release (never marked latest), see kernel/README.md.
+on:
+  push:
+    tags: ["kernel-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build kernel (${{ matrix.arch }})
+    # kernel/image targets an arm64 host.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        arch: [arm64, x86_64]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the tag
+        run: |
+          set -eu
+          ksource=$(sed -n 's/^KSOURCE ?= //p' kernel/Makefile)
+          version=$(basename "$ksource" .tar.xz | sed 's/^linux-//')
+          release=${GITHUB_REF_NAME#kernel-}
+          case "$release" in
+          "$version"-ac.[0-9]*) ;;
+          *) echo "tag $GITHUB_REF_NAME: want kernel-$version-ac.<n>" >&2; exit 1 ;;
+          esac
+          {
+            echo "KSOURCE=$ksource"
+            echo "RELEASE=$release"
+            echo "LOCALVERSION=${release#"$version"}"
+          } >>"$GITHUB_ENV"
+      - name: Build
+        run: |
+          set -eu
+          curl -fSsL -o kernel/source.tar.xz "$KSOURCE"
+          docker build -t kernel-build kernel/image
+          docker run --rm -v "$PWD/kernel:/kernel" -w /kernel \
+            -e LOCALVERSION -e TARGET_ARCH=${{ matrix.arch }} kernel-build ./build.sh
+      # One archive per arch for `container system kernel set --tar`: the image as vmlinux
+      # (arm64) or vmlinuz (x86_64 bzImage), and its config.
+      - name: Package
+        run: |
+          set -eu
+          case ${{ matrix.arch }} in
+          x86_64) image=vmlinuz-x86_64 name=vmlinuz-$RELEASE ;;
+          arm64) image=vmlinux-arm64 name=vmlinux-$RELEASE ;;
+          esac
+          mkdir -p out/pkg
+          cp "kernel/$image" "out/pkg/$name"
+          cp "kernel/config-${{ matrix.arch }}" "out/pkg/config-$RELEASE"
+          a=kernel-$RELEASE-${{ matrix.arch }}.tar.zst
+          (cd out/pkg && tar --zstd -cf "../$a" ./*)
+          (cd out && sha256sum "$a" >"$a.sha256")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-${{ matrix.arch }}
+          path: out/kernel-*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kernel-*
+          path: out
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          ksource=https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${GITHUB_REF_NAME#kernel-}
+          ksource=${ksource%-ac.*}.tar.xz
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --latest=false \
+            --title "Guest kernel ${GITHUB_REF_NAME#kernel-}" \
+            --notes "Guest kernel for vmType ac with CONFIG_INET_DIAG, for \`container system kernel set --tar\` (see docs/ac.md). Source: $ksource; configs: kernel/ at this tag." \
+            out/*

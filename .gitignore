@@ -1,3 +1,5 @@
 _output/
 dist/
 .cache/
+kernel/source.tar.xz*
+kernel/vmlinu*

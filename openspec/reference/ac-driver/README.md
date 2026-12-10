@@ -48,6 +48,7 @@ Marks: **[v]** checked, with how; **[i]** inferred; **[?]** to check.
 | B8 | Release: binaries for `darwin/arm64` and `darwin/amd64`, Homebrew formula or tap, docs (install into `libexec/lima` or `LIMA_DRIVERS_PATH`) | lima-driver-ac, homebrew-tap | B6, B7 | [`ac-release`](../../changes/archive/2026-12-10-ac-release/) (archived) |
 | B9 | Upstream: report on lima#3788; agree on name and home (Q6); offer as Lima's AC driver or list it in Lima's driver docs | lima | B8 | [`ac-upstream`](../../changes/ac-upstream/) |
 | B10 | Colima: `--vm-type ac` (colima#1335) | colima | B8 | [`ac-colima`](../../changes/ac-colima/) |
+| B11 | Guest kernel with `CONFIG_INET_DIAG` built and released here (moved from soylent-io/containerization; Apple keeps Kata's kernel) | lima-driver-ac | B7 | [`ac-kernel`](../../changes/ac-kernel/) |
 
 Why this order:
 
