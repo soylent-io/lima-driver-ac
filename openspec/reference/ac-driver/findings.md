@@ -211,7 +211,7 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
 - **F-b0-cidata-mount** — cidata mounted read-only
   (`--mount type=virtiofs,source=<inst>/cidata,target=/mnt/lima-cidata,readonly`) works:
   `boot.sh` runs from it, the mount is `ro`, start to READY 9.8 s [v: run 2026-12-09]. Answers Q2.
-- **F-b0-shell** — `limactl shell`: user `fjoe` uid 501, home `/home/fjoe.guest`, passwordless
+- **F-b0-shell** — `limactl shell`: the host user (uid 501), home `/home/<user>.guest`, passwordless
   `sudo`, DNS via the vmnet gateway `192.168.64.1`, HTTPS out; no host mounts (none passed,
   F-ac-mounts) [v: run 2026-12-09].
 - **F-b0-host-address** — `host.lima.internal` is `192.168.5.2` (Lima's user-mode network
