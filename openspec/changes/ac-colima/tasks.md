@@ -7,5 +7,5 @@
 - [x] 2.1 vmType `ac`: validation, CLI, YAML, disks, image, binfmt, docs; unit tests (`validateAC`, `limaVMType`)
 - [x] 2.2 Intel Mac: `colima start --vm-type ac --runtime docker` READY; `docker run hello-world`, `docker build` through the `colima-ac` context; `colima stop`/`start` keeps images; containerd, kubernetes and network address rejected with an error [v: 2026-12-10]
 - [x] 2.3 `/simplify` and `/code-review` loop: four rounds, the last found no bugs (commit a74a25d)
-- [ ] 2.4 Upstream PR to abiosoft/colima (DCO sign-off and LLM disclosure by the user)
+- [x] 2.4 Upstream PR abiosoft/colima#1687 (DCO sign-off: the user's, at their request; LLM disclosure); noted on #1335
 - [x] 2.5 ~~Apple silicon Mac: the same as 2.2~~ skipped: no Apple silicon Mac (Q8)
