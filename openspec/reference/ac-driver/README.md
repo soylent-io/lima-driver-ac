@@ -46,7 +46,7 @@ Marks: **[v]** checked, with how; **[i]** inferred; **[?]** to check.
 | B6 | Templates: Docker (rootless, rootful) and containerd on Lima's own templates (`base:`); guest socket forwarding for `docker.sock` (Q4, F-ac-skip-socket); kernel features for Docker (F-kernel-docker) | lima-driver-ac | B4, B5 | [`ac-templates`](../../changes/archive/2026-12-10-ac-templates/) (archived) |
 | B7 | Tests and CI: unit tests; Lima's `hack/test-templates.sh` and port-forwarding test with `LIMA_DRIVERS_PATH`; self-hosted runners (Q8); B0's Apple silicon runs (`ac-spike` 3.1, 3.2); the 4-hour load run with discard (Q5) | lima-driver-ac | B3 | — |
 | B8 | Release: binaries for `darwin/arm64` and `darwin/amd64`, Homebrew formula or tap, docs (install into `libexec/lima` or `LIMA_DRIVERS_PATH`) | lima-driver-ac, homebrew-tap | B6, B7 | [`ac-release`](../../changes/ac-release/) |
-| B9 | Upstream: report on lima#3788; agree on name and home (Q6); offer as Lima's AC driver or list it in Lima's driver docs | lima | B8 | — |
+| B9 | Upstream: report on lima#3788; agree on name and home (Q6); offer as Lima's AC driver or list it in Lima's driver docs | lima | B8 | [`ac-upstream`](../../changes/ac-upstream/) |
 | B10 | Colima: `--vm-type ac` (colima#1335) | colima | B8 | — |
 
 Why this order:
@@ -75,7 +75,7 @@ a Docker API on Apple `container` (socktainer's job); snapshots and GUI (not off
 | Q3 | How do Lima mounts map: `-v` at create time (mounted before init) with a mount type Lima treats as already mounted, like `wsl2`, or virtiofs tags that Lima's `05-lima-mounts.sh` mounts? | B4 | **Answered:** `--mount type=virtiofs` at create; Lima's script mounts virtiofs only for `vz` (`ac-mounts` design) |
 | Q4 | Why does the driver set `SkipSocketForwarding`, and does Lima's SSH socket forwarding of `docker.sock` work without it? `--publish-socket` as fallback | B6 | **Answered:** with the flag off Lima forwards `docker.sock` over SSH (F-b6-socket); why the PR set it is unknown |
 | Q5 | Do the freezes the Colima maintainer saw on `container` 1.0 (F-colima) reproduce with a long-running instance? | B0, B7 | **Partly:** none in 51 minutes under load on Intel with 1.7.1-multiarch.1 (F-b0-load); a 4-hour run in B7 |
-| Q6 | Name and home upstream: `ac` or `apple`; external repo or in tree (F-pr5279) | B9 | ask on lima#3788 |
+| Q6 | Name and home upstream: `ac` or `apple`; external repo or in tree (F-pr5279) | B9 | asked on lima#3788 (2026-12-10), waiting |
 | Q7 | How is the instance's disk sized? `container` has no rootfs size flag in the command reference (F-create-flags) | B3 | **Answered:** fixed by `container` (sparse ext4, 504 GiB seen); Lima's `disk:` is ignored (`ac-lifecycle` design) |
 | Q8 | Which Apple silicon Mac runs B0's and B7's checks, and can it be a self-hosted runner? | B0, B7 | — |
 | Q9 | Does the container keep its IP across stop/start, or must Lima re-query it (`DynamicSSHAddress`)? | B3 | **Answered:** it changes on every start; re-read it after start (F-b0-ip-changes) |

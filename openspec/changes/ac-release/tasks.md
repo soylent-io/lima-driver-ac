@@ -10,11 +10,11 @@
 
 ## 2. Homebrew tap (homebrew-tap)
 
-- [ ] 2.1 `soylent-io/homebrew-tap`: `Formula/lima-driver-ac.rb` (R2) and a workflow that installs it on macOS
-- [ ] 2.2 The workflow passes: `brew test`, `limactl info` lists `ac`, `template:ac` resolves
+- [x] 2.1 `soylent-io/homebrew-tap`: `Formula/lima-driver-ac.rb` (R2) and a workflow that installs it on macOS
+- [x] 2.2 The workflow passes: `brew test`, `limactl info` lists `ac`, `template:ac` resolves [v: tap run 48525376950, macos-latest and macos-15-intel]
 
 ## 3. Release and checks
 
 - [x] 3.1 Intel Mac: a `make dist` tarball extracted into a prefix next to MacPorts' `limactl`: `limactl info` lists `ac`; `template:ac` and `template:ac-docker` resolve
-- [ ] 3.2 Tag v0.1.0; the release workflow passes; release published
-- [ ] 3.3 Intel Mac: the published amd64 tarball's `lima-driver-ac --version` prints `v0.1.0`
+- [x] 3.2 Tag v0.1.0; the release workflow passes; release published
+- [x] 3.3 Intel Mac: the published amd64 tarball's `lima-driver-ac --version` prints `v0.1.0`
