@@ -12,9 +12,11 @@ was built and published by soylent-io/containerization; it belongs with the driv
   (images to `_output/kernel/`).
 - `.github/workflows/kernel.yml`: a tag `kernel-<version>-ac.<n>` builds arm64 and x86_64 and
   publishes a release (never latest) with one `.tar.zst` per arch and its `.sha256`.
-- docs/ac.md points at this repository's kernel release.
-- soylent-io/container's default kernel URL and soylent-io/containerization's kernel release
-  jobs are the fork's to change (handed to the container session).
+- The driver boots this kernel by default (downloaded once, digest pinned), so no
+  `container system kernel set` is needed with Apple's or the fork's `container`;
+  `vmOpts.ac.kernel` sets another one, or `container` for container's default.
+- soylent-io/container stays on Kata's kernel; soylent-io/containerization no longer builds
+  kernels (the container session).
 
 ## Impact
 

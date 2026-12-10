@@ -12,9 +12,9 @@ Apple's `container`, built but untested). The plan is in
 
 Needs Lima 2.3.1 or later and `container` on `PATH`: Apple's
 [`container`](https://github.com/apple/container/releases) on Apple silicon,
-[soylent-io/container](https://github.com/soylent-io/container/releases) on Intel. Port
-forwarding needs a guest kernel with `CONFIG_INET_DIAG`: see
-[docs/ac.md](docs/ac.md#which-container) (one command with Apple's `container`).
+[soylent-io/container](https://github.com/soylent-io/container/releases) on Intel. The driver
+boots its own guest kernel, which Lima's port forwarding needs (see
+[docs/ac.md](docs/ac.md#guest-kernel)).
 
 Homebrew:
 
@@ -55,8 +55,9 @@ make test lint                  # golangci-lint 2.16 or later for Go 1.27
 make test-templates             # Lima's template tests; boots instances
 ```
 
-`make test-templates` runs Lima's own `hack/test-templates.sh` against the `ac` templates; the
-guest kernel needs `CONFIG_INET_DIAG` (`AC_KERNEL`, see `hack/test-templates.sh`).
+`make test-templates` runs Lima's own `hack/test-templates.sh` against the `ac` templates
+(see `hack/test-templates.sh`). `kernel/` builds the guest kernel the driver boots; a
+`kernel-<version>-ac.<n>` tag releases it (`kernel/README.md`).
 
 Releases are built by `.github/workflows/release.yml` from a `v*` tag.
 

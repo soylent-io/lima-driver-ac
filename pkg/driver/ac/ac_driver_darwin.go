@@ -164,6 +164,9 @@ func (l *LimaAcDriver) Start(ctx context.Context) (chan error, error) {
 		if err != nil {
 			return nil, err
 		}
+		if opts.Kernel, err = resolveKernel(ctx, opts.Kernel); err != nil {
+			return nil, err
+		}
 		mounts := hostMounts(l.Instance.Config, l.Instance.Dir)
 		if err := ensureMountSources(mounts); err != nil {
 			return nil, err

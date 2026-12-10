@@ -1,8 +1,8 @@
 #!/bin/bash
 # Runs Lima's hack/test-templates.sh (from a Lima checkout of the version in go.mod) against
 # the ac templates, with the driver from _output/<arch> (make build first).
-#   AC_KERNEL   guest kernel with CONFIG_INET_DIAG, when container's default kernel lacks it
-#               (the port forwarding checks need it)
+#   AC_KERNEL   another guest kernel than the driver's own (it needs CONFIG_INET_DIAG for
+#               the port forwarding checks)
 #   LIMA_SRC    Lima checkout (default: .cache/lima-src, cloned at the go.mod version)
 #   LIMA_HOME   default ~/.lima-ac-test, so that instance names do not clash
 #   AC_KEEP     non-empty: keep the instances (for debugging; delete them before rerunning)

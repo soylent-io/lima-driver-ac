@@ -14,8 +14,9 @@ import (
 
 // acOpts is vmOpts.ac in lima.yaml.
 type acOpts struct {
-	// Kernel is a guest kernel for `container create --kernel`. Lima forwards guest
-	// ports only on a kernel with CONFIG_INET_DIAG (F-b0-inet-diag).
+	// Kernel is a guest kernel for `container create --kernel`: unset for this
+	// repository's guest kernel, "container" for container's default kernel. Lima forwards
+	// guest ports only on a kernel with CONFIG_INET_DIAG (F-b0-inet-diag).
 	Kernel string `yaml:"kernel,omitempty" json:"kernel,omitempty"`
 }
 
@@ -31,7 +32,7 @@ func parseOpts(cfg *limatype.LimaYAML) (acOpts, error) {
 			return o, fmt.Errorf("vmOpts.ac: %w", err)
 		}
 	}
-	if o.Kernel != "" {
+	if o.Kernel != "" && o.Kernel != kernelFromContainer {
 		k, err := localpathutil.Expand(o.Kernel)
 		if err != nil {
 			return o, fmt.Errorf("vmOpts.ac.kernel: %w", err)
@@ -46,7 +47,7 @@ func validateOpts(cfg *limatype.LimaYAML) error {
 	if err != nil {
 		return err
 	}
-	if o.Kernel != "" {
+	if o.Kernel != "" && o.Kernel != kernelFromContainer {
 		if _, err := os.Stat(o.Kernel); err != nil {
 			return fmt.Errorf("vmOpts.ac.kernel: %w", err)
 		}

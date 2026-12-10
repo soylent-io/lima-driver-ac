@@ -11,7 +11,8 @@ images:
 - location: "oci://ghcr.io/soylent-io/lima-driver-ac/alpine:3.24"
   arch: "aarch64"
 
-# Port forwarding needs a guest kernel with CONFIG_INET_DIAG (see docs/ac.md).
+# The driver boots its own guest kernel; another one, or "container" for container's
+# default kernel (see docs/ac.md):
 # vmOpts:
 #   ac:
 #     kernel: "~/path/to/vmlinuz"
