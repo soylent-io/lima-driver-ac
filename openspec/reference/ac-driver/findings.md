@@ -348,7 +348,7 @@ all; Lima 2.3 has no `FillConfig`.
 - **F-b7-proxy** — Lima's template test found that proxy variables in the guest pointed at
   Lima's user-mode host address (`networks.SlirpGateway`, 192.168.5.2): Lima replaces
   `localhost` in `*_proxy` with it. For an Apple container the Mac is the vmnet gateway.
-  `07-zz-ac-proxy-address.sh` rewrites it in `/etc/environment` after Lima's
+  `07-zz-ac-host-address.sh` (merged with the host.lima.internal fix) rewrites it in `/etc/environment` after Lima's
   `07-etc-environment.sh` [v: proxy check passes, `FTP_PROXY=http://192.168.64.1:2121`].
 - **F-b7-hostip** — Lima's `hack/test-templates.sh` takes the first macOS interface with an
   address as the host's LAN IP; on this Mac that is Thunderbolt Bridge (172.16.0.1, no link),
@@ -365,7 +365,13 @@ all; Lima 2.3 has no `FillConfig`.
   run the test with `LIMA_SSH_PORT_FORWARDER=true`, and a `vz` template through the same
   harness, to tell an `ac`-specific cause from a Lima one. Still there with soylent-io/container
   1.7.1-multiarch.3 (pinned vmnet bridges, default kernel with `CONFIG_INET_DIAG`), so not
-  the network bug apple/container#2051 [v: 3 of 3 templates, 2026-12-10].
+  the network bug apple/container#2051 [v: 3 of 3 templates, 2026-12-10]. Narrowed down
+  (2026-12-10): `ac`-specific, Lima's own `vz` passes the same test on this Mac (default.yaml
+  renamed, so the vsock check is skipped); it also hangs with Lima's SSH port forwarder
+  (`LIMA_SSH_PORT_FORWARDER=true`), so not the gRPC tunnel; inside the guest the first request
+  to the published port succeeds at once. What both forwarders share on `ac` and not on `vz` is
+  SSH to the container's address over vmnet (guest `eth0` MTU 1280). Next: capture packets on
+  the vmnet bridge and the guest's `eth0` during a hang.
 - **F-b7-default-kernel** — soylent-io/container 1.7.1-multiarch.3's default kernel
   (Containerization's 6.18.67) has `CONFIG_INET_DIAG`: `template:ac` without
   `vmOpts.ac.kernel` forwards a guest listener on 8091 to `127.0.0.1:8091` [v: 2026-12-10].

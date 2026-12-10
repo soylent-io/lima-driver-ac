@@ -11,15 +11,12 @@ images:
 - location: "oci://ghcr.io/soylent-io/lima-driver-ac/debian:13"
   arch: "aarch64"
 
-# Lima's port forwarding needs a guest kernel with CONFIG_INET_DIAG: soylent-io/container's
-# default kernel (1.7.1-multiarch.3 and later) has it, Apple's (Kata) does not; set one here
-# or with `container system kernel set`.
+# Port forwarding needs a guest kernel with CONFIG_INET_DIAG (see docs/ac.md).
 # vmOpts:
 #   ac:
 #     kernel: "~/path/to/vmlinuz"
 
 # Fixed when the instance is created; change them with `limactl delete` and `limactl start`.
-mountType: virtiofs
 mounts:
 - location: "~"
 - location: "/tmp/lima"

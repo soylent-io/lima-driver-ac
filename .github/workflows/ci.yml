@@ -16,9 +16,17 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-      - run: make test build
-      - uses: golangci/golangci-lint-action@v9
+      - run: make test
+      # The darwin build and lint are the same on either runner: run them once.
+      - if: matrix.os == 'macos-latest'
+        run: make build
+      - if: matrix.os == 'macos-latest'
+        uses: golangci/golangci-lint-action@v9
         with:
           version: v2.16.0
-      - if: matrix.os == 'macos-latest'
-        run: brew install shellcheck && make lint-sh
+
+  lint-sh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: make lint-sh

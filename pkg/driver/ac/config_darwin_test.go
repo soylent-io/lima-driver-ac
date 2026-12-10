@@ -21,8 +21,7 @@ func TestConfigureFillsDefaults(t *testing.T) {
 		t.Errorf("mountType = %v, want %q", inst.Config.MountType, limatype.VIRTIOFS)
 	}
 
-	rs := limatype.REVSSHFS
-	inst = &limatype.Instance{Config: &limatype.LimaYAML{MountType: &rs}}
+	inst = &limatype.Instance{Config: &limatype.LimaYAML{MountType: ptrOf(limatype.REVSSHFS)}}
 	if _, err := New().Configure(t.Context(), inst); err != nil {
 		t.Fatal(err)
 	}

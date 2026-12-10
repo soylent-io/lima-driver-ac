@@ -15,9 +15,10 @@ IMAGE_HOST ?= acola-builder
 IMAGE_SRC ?= .cache/lima-driver-ac/src
 IMAGES ?=
 ARCHES = amd64 arm64
+ARCH ?= $(shell $(GO) env GOARCH)
 OUT = _output
 
-.PHONY: all build install dist test test-templates lint lint-go lint-sh images publish-images clean
+.PHONY: all build install install-files dist test test-templates lint lint-go lint-sh images publish-images clean
 
 all: build
 
@@ -26,11 +27,13 @@ build:
 		GOOS=darwin GOARCH=$$a $(GO) build -trimpath -ldflags '$(LDFLAGS)' -o $(OUT)/$$a/$(BIN) ./cmd/$(BIN) || exit 1; \
 	done
 
-# Installs the host-arch binary where Lima looks for external drivers, and the templates
-# where `template:ac` finds them.
-install: build
+# Installs the ARCH binary where Lima looks for external drivers, and the templates where
+# `template:ac` finds them.
+install: build install-files
+
+install-files:
 	install -d $(DESTDIR)$(PREFIX)/$(DRIVERDIR) $(DESTDIR)$(PREFIX)/share/lima/templates
-	install -m 755 $(OUT)/$$($(GO) env GOARCH)/$(BIN) $(DESTDIR)$(PREFIX)/$(DRIVERDIR)/$(BIN)
+	install -m 755 $(OUT)/$(ARCH)/$(BIN) $(DESTDIR)$(PREFIX)/$(DRIVERDIR)/$(BIN)
 	install -m 644 templates/*.yaml $(DESTDIR)$(PREFIX)/share/lima/templates/
 
 # dist/release: one tarball per arch, laid out below a PREFIX, and SHA256SUMS.
@@ -38,10 +41,8 @@ dist: build
 	rm -rf dist/release
 	@for a in $(ARCHES); do \
 		r=dist/release/$(BIN)-$(VERSION)-darwin-$$a; \
-		install -d $$r/libexec/lima $$r/share/lima/templates $$r/share/doc/$(BIN) || exit 1; \
-		install -m 755 $(OUT)/$$a/$(BIN) $$r/libexec/lima/; \
-		install -m 644 templates/*.yaml $$r/share/lima/templates/; \
-		install -m 644 README.md LICENSE docs/ac.md $$r/share/doc/$(BIN)/; \
+		$(MAKE) --no-print-directory install-files DESTDIR=$$r PREFIX= ARCH=$$a DRIVERDIR=libexec/lima || exit 1; \
+		install -d $$r/share/doc/$(BIN) && install -m 644 README.md LICENSE docs/ac.md $$r/share/doc/$(BIN)/; \
 		tar -C $$r -czf $$r.tar.gz --uid 0 --gid 0 libexec share || exit 1; \
 		rm -rf $$r; \
 	done
@@ -51,7 +52,8 @@ test:
 	GOOS=darwin $(GO) test ./...
 
 # Lima's template tests against the ac templates; boots instances (see hack/test-templates.sh).
-test-templates: build
+test-templates:
+	$(MAKE) --no-print-directory build ARCHES=$(ARCH)
 	hack/test-templates.sh $(TEMPLATES)
 
 lint: lint-go lint-sh

@@ -54,21 +54,21 @@ func fillConfig(cfg *limatype.LimaYAML) {
 		cfg.VMType = ptrOf[limatype.VMType](vmType)
 	}
 	if cfg.MountType == nil {
-		cfg.MountType = ptrOf[limatype.MountType](limatype.VIRTIOFS)
+		cfg.MountType = ptrOf(limatype.VIRTIOFS)
 	}
 }
 
 // Validate also runs in `limactl start`'s own process, so its warnings reach the user
 // (the driver's later logs go to driver.stderr.log only).
 func (l *LimaAcDriver) Validate(ctx context.Context) error {
-	if err := validateConfig(ctx, l.Instance.Config); err != nil {
+	if err := validateConfig(l.Instance.Config); err != nil {
 		return err
 	}
 	l.warnIfMountsChanged()
 	return nil
 }
 
-func validateConfig(_ context.Context, cfg *limatype.LimaYAML) error {
+func validateConfig(cfg *limatype.LimaYAML) error {
 	if err := ValidateContainerDriverConfig(cfg, vmType, []limatype.MountType{limatype.VIRTIOFS, limatype.REVSSHFS}); err != nil {
 		return err
 	}

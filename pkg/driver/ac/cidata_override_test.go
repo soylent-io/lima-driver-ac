@@ -8,11 +8,13 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/lima-vm/lima/v2/pkg/limatype/filenames"
 )
 
 func TestOverrideCIData(t *testing.T) {
 	instDir := t.TempDir()
-	script := filepath.Join(instDir, "cidata", "boot.Linux", "00-check-rtc-and-wait-ntp.sh")
+	script := filepath.Join(instDir, filenames.CIDataISODir, "boot.Linux", "00-check-rtc-and-wait-ntp.sh")
 	if err := os.MkdirAll(filepath.Dir(script), 0o700); err != nil {
 		t.Fatal(err)
 	}

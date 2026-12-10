@@ -13,7 +13,6 @@ images:
 #   ac:
 #     kernel: "~/path/to/vmlinuz"
 
-mountType: virtiofs
 mounts:
 - location: "~"
 - location: "/tmp/lima"

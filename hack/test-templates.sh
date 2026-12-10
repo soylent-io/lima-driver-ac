@@ -5,7 +5,7 @@
 #               (the port forwarding checks need it)
 #   LIMA_SRC    Lima checkout (default: .cache/lima-src, cloned at the go.mod version)
 #   LIMA_HOME   default ~/.lima-ac-test, so that instance names do not clash
-#   AC_KEEP     non-empty: do not delete the instances
+#   AC_KEEP     non-empty: keep the instances (for debugging; delete them before rerunning)
 # Usage: hack/test-templates.sh [<template> ...]   (default: ac-containerd ac-docker ac-alpine-3.24)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -19,18 +19,21 @@ lima_version=$(go list -m -f '{{.Version}}' github.com/lima-vm/lima/v2)
 if [ ! -d "$LIMA_SRC" ]; then
 	git clone -q --depth 1 --branch "$lima_version" https://github.com/lima-vm/lima.git "$LIMA_SRC"
 fi
-# Lima's script takes the first macOS interface with an address as the host's LAN IP; one
-# without a link (e.g. Thunderbolt Bridge) is not reachable. Use the default route's.
+# A patched copy of Lima's script, next to it (it sources hack/common.inc.sh):
+# - Lima takes the first macOS interface with an address as the host's LAN IP; one without a
+#   link (e.g. Thunderbolt Bridge) is not reachable. Use the default route's interface.
+# - AC_KEEP: drop the deferred `limactl delete`.
+lima_test=$LIMA_SRC/hack/test-templates-ac.sh
 # shellcheck disable=SC2016
-sed -i.orig 's#^\([[:space:]]*hostip=\)$(system_profiler SPNetworkDataType.*#\1$(ipconfig getifaddr "$(route -n get default | awk '"'"'/interface:/{print $2}'"'"')")#' \
-	"$LIMA_SRC/hack/test-templates.sh"
-lima_test=$LIMA_SRC/hack/test-templates.sh
-# AC_KEEP=1 keeps the instances (failed ones for debugging); delete them before rerunning.
-if [ -n "${AC_KEEP:-}" ]; then
-	# shellcheck disable=SC2016
-	sed 's#^defer "limactl delete -f \\"\$NAME\\""$#: keep#' "$lima_test" >"$LIMA_SRC/hack/test-templates-keep.sh"
-	chmod +x "$LIMA_SRC/hack/test-templates-keep.sh"
-	lima_test=$LIMA_SRC/hack/test-templates-keep.sh
+hostip='s#^\([[:space:]]*hostip=\)$(system_profiler SPNetworkDataType.*#\1$(ipconfig getifaddr "$(route -n get default | awk '"'"'/interface:/{print $2}'"'"')")#'
+# shellcheck disable=SC2016
+keep='s#^defer "limactl delete -f \\"\$NAME\\""$#: keep#'
+sed -e "$hostip" ${AC_KEEP:+-e "$keep"} "$LIMA_SRC/hack/test-templates.sh" >"$lima_test"
+chmod +x "$lima_test"
+grep -q 'ipconfig getifaddr' "$lima_test" || { echo "hack/test-templates.sh: hostip patch did not apply" >&2; exit 1; }
+if [ -n "${AC_KEEP:-}" ] && ! grep -q '^: keep$' "$lima_test"; then
+	echo "hack/test-templates.sh: AC_KEEP patch did not apply" >&2
+	exit 1
 fi
 export LIMA_HOME=${LIMA_HOME:-$HOME/.lima-ac-test}
 LIMA_DRIVERS_PATH=$root/_output/$(go env GOARCH)

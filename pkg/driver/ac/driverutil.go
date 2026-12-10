@@ -51,10 +51,6 @@ func ValidateContainerDriverConfig(cfg *limatype.LimaYAML, driverName string, al
 		return errors.New("configuration is nil")
 	}
 
-	if cfg.MountType == nil && len(allowedMountTypes) > 0 {
-		cfg.MountType = ptrOf(allowedMountTypes[0])
-	}
-
 	if cfg.MountType != nil {
 		if !slices.Contains(allowedMountTypes, *cfg.MountType) {
 			if len(allowedMountTypes) == 1 {

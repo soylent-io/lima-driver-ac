@@ -6,10 +6,10 @@ package ac
 import (
 	"embed"
 	"io/fs"
-	"os"
 	"path/filepath"
 
 	"github.com/lima-vm/lima/v2/pkg/limatype/filenames"
+	"github.com/lima-vm/lima/v2/pkg/osutil"
 )
 
 // cidataOverrideFS holds files that replace Lima's own files of the same path in the
@@ -34,6 +34,6 @@ func overrideCIData(instDir string) error {
 		if err != nil {
 			return err
 		}
-		return os.WriteFile(filepath.Join(instDir, filenames.CIDataISODir, path), b, 0o700)
+		return osutil.WriteFileBeneathDir(filepath.Join(instDir, filenames.CIDataISODir, path), b, 0o700)
 	})
 }

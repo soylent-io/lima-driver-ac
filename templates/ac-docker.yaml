@@ -6,7 +6,6 @@ base:
 - template:docker
 
 vmType: ac
-mountType: virtiofs
 cpus: 4
 memory: 4GiB
 
