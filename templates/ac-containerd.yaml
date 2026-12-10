@@ -9,6 +9,8 @@ images:
 - location: "oci://ghcr.io/soylent-io/lima-driver-ac/ubuntu:26.04"
   arch: "aarch64"
 
+# The driver boots its own guest kernel; another one, or "container" for container's
+# default kernel (see docs/ac.md):
 # vmOpts:
 #   ac:
 #     kernel: "~/path/to/vmlinuz"

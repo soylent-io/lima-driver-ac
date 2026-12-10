@@ -32,7 +32,7 @@ func parseOpts(cfg *limatype.LimaYAML) (acOpts, error) {
 			return o, fmt.Errorf("vmOpts.ac: %w", err)
 		}
 	}
-	if o.Kernel != "" && o.Kernel != kernelFromContainer {
+	if o.kernelIsPath() {
 		k, err := localpathutil.Expand(o.Kernel)
 		if err != nil {
 			return o, fmt.Errorf("vmOpts.ac.kernel: %w", err)
@@ -47,10 +47,13 @@ func validateOpts(cfg *limatype.LimaYAML) error {
 	if err != nil {
 		return err
 	}
-	if o.Kernel != "" && o.Kernel != kernelFromContainer {
+	if o.kernelIsPath() {
 		if _, err := os.Stat(o.Kernel); err != nil {
 			return fmt.Errorf("vmOpts.ac.kernel: %w", err)
 		}
 	}
 	return nil
 }
+
+// kernelIsPath reports whether Kernel names a file, not the driver's or container's kernel.
+func (o acOpts) kernelIsPath() bool { return o.Kernel != "" && o.Kernel != kernelFromContainer }

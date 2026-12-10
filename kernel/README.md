@@ -16,7 +16,8 @@ headers), by way of soylent-io/containerization:
 
 A tag `kernel-<version>-ac.<n>` (for example `kernel-6.18.67-ac.1`, where `<version>` matches
 `KSOURCE`) runs `.github/workflows/kernel.yml`: it builds both arches and publishes a release
-with one archive per arch for `container system kernel set --tar`, and its `.sha256`:
+with one archive per arch, which the driver downloads (`pkg/driver/ac/kernel.go` pins the
+release and digests; the `.sha256` files are for manual checks):
 
 - `kernel-<version>-ac.<n>-arm64.tar.zst`: `vmlinux-<version>-ac.<n>` (uncompressed, as
   Virtualization.framework boots on arm64) and its config
@@ -27,5 +28,4 @@ The kernel source is the kernel.org tarball named by `KSOURCE`; the release note
 ## Building locally
 
 `make -C kernel TARGET_ARCH=<arm64|x86_64>` builds in a container (`LINUX_RUNNER=docker`, the
-default, or `container`), or on a Linux host through acola (`LINUX_RUNNER=acola
-ACOLA_HOST=<host>`), and copies the image to `_output/kernel/`.
+default, or `container`) and copies the image to `_output/kernel/`, for `vmOpts.ac.kernel`.

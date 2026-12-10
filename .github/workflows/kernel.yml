@@ -12,6 +12,8 @@ permissions:
 jobs:
   build:
     name: Build kernel (${{ matrix.arch }})
+    outputs:
+      ksource: ${{ steps.tag.outputs.ksource }}
     # kernel/image targets an arm64 host.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
@@ -21,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Check the tag
+        id: tag
         run: |
           set -eu
           ksource=$(sed -n 's/^KSOURCE ?= //p' kernel/Makefile)
@@ -31,18 +34,13 @@ jobs:
           *) echo "tag $GITHUB_REF_NAME: want kernel-$version-ac.<n>" >&2; exit 1 ;;
           esac
           {
-            echo "KSOURCE=$ksource"
             echo "RELEASE=$release"
             echo "LOCALVERSION=${release#"$version"}"
           } >>"$GITHUB_ENV"
+          echo "ksource=$ksource" >>"$GITHUB_OUTPUT"
       - name: Build
-        run: |
-          set -eu
-          curl -fSsL -o kernel/source.tar.xz "$KSOURCE"
-          docker build -t kernel-build kernel/image
-          docker run --rm -v "$PWD/kernel:/kernel" -w /kernel \
-            -e LOCALVERSION -e TARGET_ARCH=${{ matrix.arch }} kernel-build ./build.sh
-      # One archive per arch for `container system kernel set --tar`: the image as vmlinux
+        run: make -C kernel kernel-build-image kernel-build TARGET_ARCH=${{ matrix.arch }} LOCALVERSION="$LOCALVERSION"
+      # One archive per arch for the driver (pkg/driver/ac/kernel.go): the image as vmlinux
       # (arm64) or vmlinuz (x86_64 bzImage), and its config.
       - name: Package
         run: |
@@ -77,11 +75,10 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          KSOURCE: ${{ needs.build.outputs.ksource }}
         run: |
           set -eu
-          ksource=https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${GITHUB_REF_NAME#kernel-}
-          ksource=${ksource%-ac.*}.tar.xz
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --latest=false \
             --title "Guest kernel ${GITHUB_REF_NAME#kernel-}" \
-            --notes "Guest kernel for vmType ac with CONFIG_INET_DIAG, for \`container system kernel set --tar\` (see docs/ac.md). Source: $ksource; configs: kernel/ at this tag." \
+            --notes "Guest kernel for vmType ac with CONFIG_INET_DIAG, which the driver boots (pkg/driver/ac/kernel.go, docs/ac.md). Source: $KSOURCE; configs: kernel/ at this tag." \
             out/*
