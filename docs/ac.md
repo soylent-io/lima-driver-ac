@@ -79,7 +79,8 @@ Deleting the instance keeps the image.
 
 The Docker templates take Lima's own provisioning and socket forward
 (`<instance>/sock/docker.sock`). Ports published with `docker run -p` reach the Mac through
-Lima's port forwarding, which needs a guest kernel with `CONFIG_INET_DIAG` (below).
+Lima's port forwarding, which needs a guest kernel with `CONFIG_INET_DIAG`
+([Guest kernel](#guest-kernel)).
 
 `mountType` defaults to `virtiofs`.
 

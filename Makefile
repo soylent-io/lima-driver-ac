@@ -5,7 +5,7 @@ SHELLCHECK ?= shellcheck
 
 BIN = lima-driver-ac
 # VERSION and ARCH: set them on the command line; an environment variable of the same name is ignored.
-VERSION = $(shell git describe --tags --dirty --always 2>/dev/null)
+VERSION = $(shell git describe --tags --match 'v*' --dirty --always 2>/dev/null)
 LDFLAGS = -s -w -X main.version=$(VERSION)
 # Where Lima looks for drivers below PREFIX: libexec/lima, or lib/lima for Homebrew.
 DRIVERDIR ?= libexec/lima
@@ -66,7 +66,7 @@ lint-go:
 	GOOS=darwin $(GOLANGCI_LINT) run ./...
 
 lint-sh:
-	$(SHELLCHECK) pkg/driver/ac/boot.Linux/*.sh pkg/driver/ac/cidata-override/*/*.sh hack/*.sh
+	$(SHELLCHECK) pkg/driver/ac/boot.Linux/*.sh pkg/driver/ac/cidata-override/*/*.sh hack/*.sh kernel/build.sh
 
 images:
 	ssh $(IMAGE_HOST) mkdir -p $(IMAGE_SRC)

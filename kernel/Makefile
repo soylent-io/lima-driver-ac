@@ -58,7 +58,8 @@ kernel-build:
 ifeq (,$(wildcard $(MAKEFILE_DIR)/source.tar.xz))
 	curl -fSsL -o $(MAKEFILE_DIR)/source.tar.xz.tmp ${KSOURCE} && mv $(MAKEFILE_DIR)/source.tar.xz.tmp $(MAKEFILE_DIR)/source.tar.xz
 endif
-	echo "$(KSOURCE_SHA256)  $(MAKEFILE_DIR)/source.tar.xz" | shasum -a 256 -c -
+	echo "$(KSOURCE_SHA256)  $(MAKEFILE_DIR)/source.tar.xz" | shasum -a 256 -c - \
+		|| { echo "source.tar.xz is not $(KSOURCE) (an older one? remove it)" >&2; exit 1; }
 	$(LINUX_RUNNER) run --rm \
 		$(if $(filter container,$(LINUX_RUNNER)),--cpus 8 --memory 16g,) \
 		-v $(MAKEFILE_DIR):/kernel \

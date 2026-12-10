@@ -1,15 +1,15 @@
 #!/bin/bash
 # Runs Lima's hack/test-templates.sh (from a Lima checkout of the version in go.mod) against
 # the ac templates, with the driver from _output/<arch> (make build first).
-#   AC_KERNEL   another guest kernel than the driver's own (it needs CONFIG_INET_DIAG for
-#               the port forwarding checks)
+#   AC_KERNEL   another guest kernel than the driver's own, or "container" for container's
+#               default (it needs CONFIG_INET_DIAG for the port forwarding checks)
 #   LIMA_SRC    Lima checkout (default: .cache/lima-src, cloned at the go.mod version)
 #   LIMA_HOME   default ~/.lima-ac-test, so that instance names do not clash
 #   AC_KEEP     non-empty: keep the instances (for debugging; delete them before rerunning)
 # Usage: hack/test-templates.sh [<template> ...]   (default: ac-containerd ac-docker ac-alpine-3.24)
 set -euo pipefail
 # Relative to the caller's directory.
-if [ -n "${AC_KERNEL:-}" ]; then
+if [ -n "${AC_KERNEL:-}" ] && [ "$AC_KERNEL" != container ]; then
 	AC_KERNEL=$(cd "$(dirname "$AC_KERNEL")" && pwd)/$(basename "$AC_KERNEL")
 fi
 if [ -n "${LIMA_SRC:-}" ]; then
