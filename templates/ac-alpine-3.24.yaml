@@ -1,0 +1,29 @@
+# Alpine 3.24 (OpenRC) as an Apple container (vmType: ac).
+# Images: images/alpine-3.24 in this repository, published as ghcr.io/soylent-io/lima-driver-ac/alpine:3.24.
+vmType: ac
+
+cpus: 2
+memory: 2GiB
+
+images:
+- location: "oci://ghcr.io/soylent-io/lima-driver-ac/alpine:3.24"
+  arch: "x86_64"
+- location: "oci://ghcr.io/soylent-io/lima-driver-ac/alpine:3.24"
+  arch: "aarch64"
+
+# A guest kernel with CONFIG_INET_DIAG, needed for Lima's port forwarding; container's
+# default kernel lacks it. Containerization's kernel config has it (make -C kernel).
+# vmOpts:
+#   ac:
+#     kernel: "~/path/to/vmlinuz"
+
+# Fixed when the instance is created; change them with `limactl delete` and `limactl start`.
+mountType: virtiofs
+mounts:
+- location: "~"
+- location: "/tmp/lima"
+  writable: true
+
+containerd:
+  system: false
+  user: false

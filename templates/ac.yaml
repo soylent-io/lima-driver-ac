@@ -1,14 +1,14 @@
-# Lima instance as an Apple container. Build the image first:
-#   container build -t local/lima-ubuntu:24.04 images/ubuntu-24.04
+# Ubuntu 26.04 LTS as an Apple container (vmType: ac).
+# Images: images/ubuntu-26.04 in this repository, published as ghcr.io/soylent-io/lima-driver-ac/ubuntu:26.04.
 vmType: ac
 
 cpus: 2
 memory: 2GiB
 
 images:
-- location: "oci://local/lima-ubuntu:24.04"
+- location: "oci://ghcr.io/soylent-io/lima-driver-ac/ubuntu:26.04"
   arch: "x86_64"
-- location: "oci://local/lima-ubuntu:24.04"
+- location: "oci://ghcr.io/soylent-io/lima-driver-ac/ubuntu:26.04"
   arch: "aarch64"
 
 # A guest kernel with CONFIG_INET_DIAG, needed for Lima's port forwarding; container's

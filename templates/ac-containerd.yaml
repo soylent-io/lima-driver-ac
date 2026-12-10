@@ -1,0 +1,24 @@
+# Rootless containerd and nerdctl (Lima's containerd.user) in an Apple container (vmType: ac).
+vmType: ac
+cpus: 4
+memory: 4GiB
+
+images:
+- location: "oci://ghcr.io/soylent-io/lima-driver-ac/ubuntu:26.04"
+  arch: "x86_64"
+- location: "oci://ghcr.io/soylent-io/lima-driver-ac/ubuntu:26.04"
+  arch: "aarch64"
+
+# vmOpts:
+#   ac:
+#     kernel: "~/path/to/vmlinuz"
+
+mountType: virtiofs
+mounts:
+- location: "~"
+- location: "/tmp/lima"
+  writable: true
+
+containerd:
+  system: false
+  user: true

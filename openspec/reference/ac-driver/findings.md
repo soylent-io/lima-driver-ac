@@ -280,4 +280,17 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
   10 minutes; archives 37 MB (Alpine) to 181 MB (Fedora) [v: 2026-12-10]. Buildah inside an
   acola session fails: acola's user namespace maps one UID (`lchown /etc/shadow: invalid
   argument`), so images build over plain SSH.
+- **F-b5-pam-systemd** — With `--no-install-recommends` (Debian, Ubuntu) and Fedora's minimal
+  install, `pam_systemd.so` is missing (`libpam-systemd`, `systemd-pam`), so logins get no
+  `XDG_RUNTIME_DIR` and `user@<uid>.service` fails ("Trying to run as user instance, but
+  $XDG_RUNTIME_DIR is not set"): no systemd user session, which rootless Docker needs. Added to
+  the images; all four systemd images then boot `running` with no failed units [v: run
+  2026-12-10].
+- **F-b5-boot-times** — Lima-ready images on the Intel Mac with Containerization's kernel, to
+  READY: Ubuntu 26.04 35 s, Ubuntu 24.04 51 s, Debian 13 29 s, Fedora 45 31 s, Alpine 3.24 14 s
+  (first start of each, image local) [v: `hack` boot test, 2026-12-10].
+- **F-b5-ghcr** — `skopeo copy --all` from acola-builder published `alpine`, `debian`,
+  `fedora` and `ubuntu` (24.04, 26.04) under `ghcr.io/soylent-io/lima-driver-ac/`; new
+  packages are private and not linked to the repository until changed in each package's
+  settings (no API for visibility) [v: `gh api orgs/soylent-io/packages`].
 

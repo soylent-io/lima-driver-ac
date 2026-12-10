@@ -2,9 +2,20 @@
 set -eu
 export LOG_FILE=/var/log/lima-init.log
 exec > >(tee $LOG_FILE) 2>&1
-# Lima's scripts need dbus and sshd: wait for the image's systemd to finish booting.
+# Lima's scripts need dbus and sshd: wait for the image's init to finish booting.
 if command -v systemctl >/dev/null 2>&1; then
+	# systemctl fails until systemd's bus socket exists; then --wait blocks until booted.
+	for _ in $(seq 60); do
+		systemctl is-system-running >/dev/null 2>&1 && break
+		[ -n "$(systemctl is-system-running 2>/dev/null)" ] && break
+		sleep 1
+	done
 	timeout 60 systemctl is-system-running --wait || true
+elif command -v rc-status >/dev/null 2>&1; then
+	for _ in $(seq 60); do
+		[ "$(rc-status --runlevel 2>/dev/null)" = default ] && break
+		sleep 1
+	done
 fi
 ln -sf rtc0 /dev/rtc
 chmod 666 /dev/fuse

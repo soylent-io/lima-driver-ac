@@ -72,26 +72,31 @@ func validateConfig(_ context.Context, cfg *limatype.LimaYAML) error {
 	return validateOpts(cfg)
 }
 
-//go:embed boot.Linux/*.sh
-var bootLinuxFS embed.FS
+//go:embed boot.essential.Linux/*.sh boot.Linux/*.sh
+var bootScriptsFS embed.FS
 
-// BootScripts returns the driver's Linux boot scripts as boot.Linux/<name>.
+// bootStages are Lima's boot-script directories; boot.essential.Linux runs first.
+var bootStages = []string{"boot.essential.Linux", "boot.Linux"}
+
+// BootScripts returns the driver's boot scripts as <stage>/<name>.
 func (l *LimaAcDriver) BootScripts(_ context.Context) (map[string][]byte, error) {
-	entries, err := bootLinuxFS.ReadDir("boot.Linux")
-	if err != nil {
-		return nil, err
-	}
-	scripts := make(map[string][]byte, len(entries))
-	for _, entry := range entries {
-		if entry.IsDir() {
-			continue
-		}
-		name := "boot.Linux/" + entry.Name()
-		content, err := bootLinuxFS.ReadFile(name)
+	scripts := make(map[string][]byte)
+	for _, stage := range bootStages {
+		entries, err := bootScriptsFS.ReadDir(stage)
 		if err != nil {
 			return nil, err
 		}
-		scripts[name] = content
+		for _, entry := range entries {
+			if entry.IsDir() {
+				continue
+			}
+			name := stage + "/" + entry.Name()
+			content, err := bootScriptsFS.ReadFile(name)
+			if err != nil {
+				return nil, err
+			}
+			scripts[name] = content
+		}
 	}
 	return scripts, nil
 }
@@ -235,11 +240,10 @@ func (l *LimaAcDriver) Info(_ context.Context) driver.Info {
 	info.VsockPort = l.vSockPort
 
 	info.Features = driver.DriverFeatures{
-		DynamicSSHAddress:    true,
-		StaticSSHPort:        true,
-		SkipSocketForwarding: true,
-		NoCloudInit:          true,
-		CanRunGUI:            l.canRunGUI(),
+		DynamicSSHAddress: true,
+		StaticSSHPort:     true,
+		NoCloudInit:       true,
+		CanRunGUI:         l.canRunGUI(),
 	}
 	return info
 }

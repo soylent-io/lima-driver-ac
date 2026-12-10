@@ -9,18 +9,39 @@
 
 `images[].location` is an OCI reference with the `oci://` scheme, one per arch; Lima does not
 download it, `container` pulls it on first start. The image must be Lima-ready: `/sbin/init`
-(systemd or OpenRC), `sshd`, `sudo`, `sshfs`; see `images/ubuntu-24.04/Dockerfile`.
+(systemd or OpenRC), `bash`, `sshd`, `sudo`, `sshfs`, `useradd`, `iptables`, `rsync`, `ip`.
 
-```yaml
-vmType: ac
-images:
-- location: "oci://local/lima-ubuntu:24.04"
-  arch: "x86_64"
-```
+This repository builds them for `linux/amd64` and `linux/arm64`, as
+`ghcr.io/soylent-io/lima-driver-ac/<distro>:<version>`:
+
+| Template | Image |
+|---|---|
+| `templates/ac.yaml` | `ubuntu:26.04` |
+| `templates/ac-ubuntu-24.04.yaml` | `ubuntu:24.04` |
+| `templates/ac-debian-13.yaml` | `debian:13` |
+| `templates/ac-fedora-45.yaml` | `fedora:45` |
+| `templates/ac-alpine-3.24.yaml` | `alpine:3.24` (OpenRC) |
+
+`make images` builds them with Buildah on a Linux host (`IMAGE_HOST`, default
+`acola-builder`) over SSH into `dist/images/<distro>-<version>.tar`, one multi-arch OCI
+archive each; `container image load -i` takes them. `make publish-images` pushes them from that
+host (`skopeo login ghcr.io` there first).
 
 The container is created with `container machine`'s flags
 (`--cap-add ALL --masked-path NONE --read-only-path NONE`) so that systemd can run.
 Deleting the instance keeps the image.
+
+## Docker and containerd
+
+| Template | |
+|---|---|
+| `templates/ac-docker.yaml` | rootless Docker (Lima's `template:docker`) |
+| `templates/ac-docker-rootful.yaml` | rootful Docker (Lima's `template:docker-rootful`) |
+| `templates/ac-containerd.yaml` | rootless containerd and nerdctl |
+
+The Docker templates take Lima's own provisioning and socket forward
+(`<instance>/sock/docker.sock`). Ports published with `docker run -p` reach the Mac through
+Lima's port forwarding, which needs `vmOpts.ac.kernel` (below).
 
 ## Options
 

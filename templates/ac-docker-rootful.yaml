@@ -1,0 +1,20 @@
+# Rootful Docker in an Apple container (vmType: ac): Lima's template:docker-rootful (provisioning,
+# socket forward, probes) on the Lima-ready Ubuntu 26.04 image.
+# Published ports (`docker run -p`) reach the Mac only with a kernel with CONFIG_INET_DIAG
+# (vmOpts.ac.kernel, see docs/ac.md).
+base:
+- template:docker-rootful
+
+vmType: ac
+cpus: 4
+memory: 4GiB
+
+images:
+- location: "oci://ghcr.io/soylent-io/lima-driver-ac/ubuntu:26.04"
+  arch: "x86_64"
+- location: "oci://ghcr.io/soylent-io/lima-driver-ac/ubuntu:26.04"
+  arch: "aarch64"
+
+# vmOpts:
+#   ac:
+#     kernel: "~/path/to/vmlinuz"
