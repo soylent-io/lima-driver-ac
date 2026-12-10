@@ -20,4 +20,5 @@ jobs:
       - uses: golangci/golangci-lint-action@v9
         with:
           version: v2.16.0
-      - run: brew install shellcheck && make lint-sh
+      - if: matrix.os == 'macos-latest'
+        run: brew install shellcheck && make lint-sh
