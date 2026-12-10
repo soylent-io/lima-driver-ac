@@ -228,12 +228,13 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
 
 ## B2
 
-- **F-b2-validate-panic** — When the driver's `FillConfig` returns an error (here: a tarball
-  location for `ac`), `limactl create` panics with a nil pointer in
-  `limayaml.warnExperimental` (`pkg/limayaml/validate.go:747`, via `validate.go:465`) if the
-  template has no `os` or `mountType`: Lima keeps validating a config whose defaults were never
-  filled. With both set, the driver's error is printed and nothing is created [v: MacPorts
-  limactl 2.3.1, 2026-12-09]. Upstream bug.
+- **F-b2-validate-panic** — `limactl create` panics with a nil pointer in
+  `limayaml.warnExperimental` (`pkg/limayaml/validate.go:747`, via `validate.go:465`) when the
+  template has no `mountType`. Corrected in B6: the cause is not the driver's error but that
+  Lima v2.3.1 never calls a driver's `FillConfig` (no call site in `pkg/` or `cmd/`) and has
+  no `mountType` default for an external vmType (`pkg/limayaml/defaults.go:715`), so
+  `mountType` stays nil (F-b6-fillconfig) [v: `limactl create`, grep]. Upstream bug; every `ac`
+  template sets `mountType`.
 
 ## B3
 
@@ -293,4 +294,25 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
   `fedora` and `ubuntu` (24.04, 26.04) under `ghcr.io/soylent-io/lima-driver-ac/`; new
   packages are private and not linked to the repository until changed in each package's
   settings (no API for visibility) [v: `gh api orgs/soylent-io/packages`].
+
+## B6
+
+- **F-b6-fillconfig** — Lima v2.3.1 does not call `FillConfig` on any driver: defaults a driver
+  sets there never apply [v: `grep -rn "\.FillConfig("` in `pkg/` and `cmd/`: none].
+- **F-b6-socket** — With `SkipSocketForwarding` off, Lima forwards `docker.sock` over SSH to
+  `<instance>/sock/docker.sock`; the Docker CLI on the Mac runs containers, builds and
+  publishes ports through it [v: run 2026-12-10]. Answers Q4.
+- **F-b6-modules-builtin** — Docker's `dockerd-rootless-setuptool.sh` requires `nf_tables` in
+  `/proc/modules` or `/lib/modules/$(uname -r)/modules.builtin` (moby
+  `contrib/dockerd-rootless-setuptool.sh:196`); container's kernels have neither (no module
+  support, built-in netfilter). The driver's `05-ac-modules-builtin.sh` lists the built-in
+  netfilter, bridge, overlay and veth modules that `/proc/config.gz` reports [v: run].
+- **F-b6-tun** — vminitd creates `/dev/net/tun` with mode 600, so rootlesskit's network
+  (`gvisor-tap-vsock`, slirp4netns) fails for the user ("open: Permission denied"); `lima-init`
+  makes it 666, as distros do [v: `stat`, run].
+- **F-b6-docker** — On the Intel Mac with Containerization's kernel, from
+  `templates/ac-docker-rootful.yaml`, `ac-docker.yaml`, `ac-containerd.yaml` on the Ubuntu
+  26.04 image: READY in 228 s, 185 s, 151 s (Docker installed at provision);
+  `docker run hello-world`, `docker build`, and `-p` ports on the Mac's `127.0.0.1` (within
+  1 s) for rootful and rootless; `nerdctl run hello-world` rootless [v: run 2026-12-10].
 

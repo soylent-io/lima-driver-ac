@@ -43,6 +43,9 @@ The Docker templates take Lima's own provisioning and socket forward
 (`<instance>/sock/docker.sock`). Ports published with `docker run -p` reach the Mac through
 Lima's port forwarding, which needs `vmOpts.ac.kernel` (below).
 
+Lima 2.3 does not apply a driver's defaults, so an `ac` template must set `mountType`
+(Lima panics without one).
+
 ## Options
 
 ```yaml

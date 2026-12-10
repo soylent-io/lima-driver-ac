@@ -16,16 +16,24 @@ import (
 
 const ociScheme = "oci://"
 
-// ociRef returns the OCI reference in images[] for the given arch.
+// ociRef returns the first oci:// reference in images[] for the given arch. Other entries
+// for the arch are skipped: a template's `base` (e.g. Lima's docker template) contributes
+// its own disk images, which `ac` cannot use.
 func ociRef(images []limatype.Image, arch limatype.Arch) (string, error) {
+	first := ""
 	for _, img := range images {
 		if img.Arch != arch {
 			continue
 		}
-		if !strings.HasPrefix(img.Location, ociScheme) || len(img.Location) == len(ociScheme) {
-			return "", fmt.Errorf("vmType %s needs images[].location as %s<reference>, got %q", vmType, ociScheme, img.Location)
+		if strings.HasPrefix(img.Location, ociScheme) && len(img.Location) > len(ociScheme) {
+			return strings.TrimPrefix(img.Location, ociScheme), nil
 		}
-		return strings.TrimPrefix(img.Location, ociScheme), nil
+		if first == "" {
+			first = img.Location
+		}
+	}
+	if first != "" {
+		return "", fmt.Errorf("vmType %s needs images[].location as %s<reference>, got %q", vmType, ociScheme, first)
 	}
 	return "", fmt.Errorf("vmType %s: no image for arch %q", vmType, arch)
 }

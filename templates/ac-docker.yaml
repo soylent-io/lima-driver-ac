@@ -6,6 +6,8 @@ base:
 - template:docker
 
 vmType: ac
+# Lima 2.3 has no mountType default for external drivers and panics without one.
+mountType: virtiofs
 cpus: 4
 memory: 4GiB
 

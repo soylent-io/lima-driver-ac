@@ -34,6 +34,17 @@ func TestOCIRef(t *testing.T) {
 	}
 }
 
+func TestOCIRefSkipsBaseImages(t *testing.T) {
+	// A base template's disk images may come before the template's own reference.
+	images := []limatype.Image{
+		image(limatype.X8664, "https://cloud-images.ubuntu.com/x.img"),
+		image(limatype.X8664, "oci://ghcr.io/x/ubuntu:26.04"),
+	}
+	if ref, err := ociRef(images, limatype.X8664); err != nil || ref != "ghcr.io/x/ubuntu:26.04" {
+		t.Fatalf("got %q, %v", ref, err)
+	}
+}
+
 func TestOCIRefRejectsOtherLocations(t *testing.T) {
 	for _, loc := range []string{
 		"https://example.com/rootfs.tar.gz",

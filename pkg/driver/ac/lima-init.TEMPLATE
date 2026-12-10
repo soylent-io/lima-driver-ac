@@ -19,5 +19,8 @@ elif command -v rc-status >/dev/null 2>&1; then
 fi
 ln -sf rtc0 /dev/rtc
 chmod 666 /dev/fuse
+# vminitd creates /dev/net/tun 0600; rootless networking (rootlesskit, slirp4netns) opens it
+# as the user, as on a distro kernel (F-b6-tun).
+chmod 666 /dev/net/tun 2>/dev/null || true
 export LIMA_CIDATA_MNT="{{.CIDataPath}}"
 exec "$LIMA_CIDATA_MNT/boot.sh"
