@@ -14,7 +14,7 @@ Go tests and golangci-lint pass (Linux tests on the build host).
 - [x] 2.2b `guestagent-proc-net-fallback` (stacked on 2.2): `/proc/net` fallback; not submitted, the maintainer declined the parser
 - [x] 2.3 `external-server-nil-ga-conn`: no `ga.sock` proxy for a nil conn (lima#5883)
 - [x] 2.4 Draft PRs opened: lima#5993 (2.1), lima#5994 (2.3), lima#5995 (2.2)
-- [ ] 2.4b DCO sign-off by the submitter, PRs marked ready (Lima's AI contribution rules)
+- [x] 2.4b DCO sign-off (the user's, at their request), PRs marked ready
 - [x] 2.5 lima#5992 comment: `ac` ships a guest kernel with `CONFIG_INET_DIAG` (https://github.com/lima-vm/lima/issues/5992#issuecomment-7585627545)
 - [ ] 2.6 soylent-io/container: default kernel with `CONFIG_INET_DIAG` (containerization fork's kernel), handed to the container session
 
