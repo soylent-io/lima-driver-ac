@@ -13,7 +13,7 @@ if [ -n "${AC_KERNEL:-}" ]; then
 	AC_KERNEL=$(cd "$(dirname "$AC_KERNEL")" && pwd)/$(basename "$AC_KERNEL")
 fi
 if [ -n "${LIMA_SRC:-}" ]; then
-	LIMA_SRC=$(cd "$LIMA_SRC" && pwd)
+	case "$LIMA_SRC" in /*) ;; *) LIMA_SRC=$PWD/$LIMA_SRC ;; esac
 fi
 cd "$(dirname "$0")/.."
 root=$PWD
@@ -67,6 +67,7 @@ if [ -n "${AC_KEEP:-}" ]; then
 	fi
 fi
 
+q="'" # AC_KERNEL in a single-quoted YAML scalar
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=()
@@ -75,7 +76,7 @@ for t in "${templates[@]}"; do
 	file=$work/$name.yaml
 	{
 		printf 'base: %s\n' "$root/templates/$t.yaml"
-		[ -z "${AC_KERNEL:-}" ] || printf 'vmOpts:\n  ac:\n    kernel: "%s"\n' "$AC_KERNEL"
+		[ -z "${AC_KERNEL:-}" ] || printf "vmOpts:\n  ac:\n    kernel: '%s'\n" "${AC_KERNEL//$q/$q$q}"
 	} | limactl tmpl copy --embed - "$file"
 	echo "=== $t (as $name)"
 	if ! "$lima_test" "$file"; then

@@ -3,6 +3,7 @@
 package ac
 
 import (
+	"io/fs"
 	"strings"
 	"testing"
 )
@@ -21,6 +22,17 @@ func TestBootScripts(t *testing.T) {
 		if len(scripts[want]) == 0 {
 			t.Errorf("missing or empty %s", want)
 		}
+	}
+	// A cidata-override file must not also be a boot script (lima-vm/lima#5993).
+	if err := fs.WalkDir(cidataOverrideFS, "cidata-override", func(path string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			if name := strings.TrimPrefix(path, "cidata-override/"); scripts[name] != nil {
+				t.Errorf("%s is both a boot script and a cidata override", name)
+			}
+		}
+		return err
+	}); err != nil {
+		t.Fatal(err)
 	}
 	for name, content := range scripts {
 		if !strings.HasPrefix(name, "boot.") || strings.Count(name, "/") != 1 {

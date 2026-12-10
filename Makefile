@@ -4,7 +4,8 @@ GOLANGCI_LINT ?= golangci-lint
 SHELLCHECK ?= shellcheck
 
 BIN = lima-driver-ac
-VERSION ?= $(shell git describe --tags --dirty --always 2>/dev/null)
+# VERSION and ARCH: set them on the command line; an environment variable of the same name is ignored.
+VERSION = $(shell git describe --tags --dirty --always 2>/dev/null)
 LDFLAGS = -s -w -X main.version=$(VERSION)
 # Where Lima looks for drivers below PREFIX: libexec/lima, or lib/lima for Homebrew.
 DRIVERDIR ?= libexec/lima
@@ -15,7 +16,7 @@ IMAGE_HOST ?= acola-builder
 IMAGE_SRC ?= .cache/lima-driver-ac/src
 IMAGES ?=
 ARCHES = amd64 arm64
-ARCH ?= $(shell $(GO) env GOARCH)
+ARCH = $(shell $(GO) env GOARCH)
 OUT = _output
 
 .PHONY: all build install install-files dist test test-templates lint lint-go lint-sh images publish-images clean
