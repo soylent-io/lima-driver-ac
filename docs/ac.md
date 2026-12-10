@@ -151,6 +151,8 @@ SSH itself.
 - **Disk:** the root filesystem is a sparse disk whose size `container` fixes; `disk:` in
   `lima.yaml` is ignored.
 - **`host.lima.internal`:** the network's gateway, which is the Mac.
+- **Proxies:** a proxy at `localhost` on the Mac is passed to the guest at the gateway's
+  address; the proxy must listen there too, not only on `127.0.0.1`.
 - **Stopping:** the VM runs in `container`'s daemon, not in Lima's processes. If Lima's host
   agent dies, the container keeps running; `limactl list` shows the instance `Stopped` and
   `limactl start` restarts it.

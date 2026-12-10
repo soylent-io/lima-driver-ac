@@ -59,6 +59,14 @@ test_name() {
 	esac
 }
 
+if [ -n "${AC_KEEP:-}" ]; then
+	names=$(for t in "${templates[@]}"; do test_name "$t"; done | sort | uniq -d)
+	if [ -n "$names" ]; then
+		echo "hack/test-templates.sh: AC_KEEP: more than one template runs as instance $names" >&2
+		exit 1
+	fi
+fi
+
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=()

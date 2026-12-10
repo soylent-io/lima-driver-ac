@@ -40,6 +40,7 @@ install-files:
 # dist/release: one tarball per arch, laid out below a PREFIX, and SHA256SUMS. Files only:
 # directory entries would reset the owner and mode of an existing PREFIX/share on extraction.
 dist: build
+	@[ -n "$(VERSION)" ] || { echo "dist: VERSION is empty (no git; set VERSION=)" >&2; exit 1; }
 	rm -rf dist/release
 	@for a in $(ARCHES); do \
 		r=dist/release/$(BIN)-$(VERSION)-darwin-$$a; \

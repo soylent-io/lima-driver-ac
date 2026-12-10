@@ -41,33 +41,31 @@ func overrideCIData(instDir string) error {
 	})
 }
 
-var (
-	slirpGatewayEnv = regexp.MustCompile(`(?m)^LIMA_CIDATA_SLIRP_GATEWAY=.*$`)
-	slirpGatewayURL = regexp.MustCompile(`(?m)://` + regexp.QuoteMeta(networks.SlirpGateway) + `([:/"]|$)`)
-)
+var slirpGatewayEnv = regexp.MustCompile(`(?m)^LIMA_CIDATA_SLIRP_GATEWAY=(.*)$`)
 
-// setCIDataHostAddress replaces Lima's user-mode host address (networks.SlirpGateway) with
-// gw, the Mac's address on the container's network, in the instance's cidata: the gateway
-// that Lima's boot scripts write as host.lima.internal (lima.env), and the localhost
-// replacement in proxy variables (etc_environment). It runs before boot.sh reads them.
+// setCIDataHostAddress replaces Lima's user-mode host address (LIMA_CIDATA_SLIRP_GATEWAY,
+// networks.SlirpGateway unless a usernet network sets another) with gw, the Mac's address on
+// the container's network, in the instance's cidata: the gateway that Lima's boot scripts
+// write as host.lima.internal (lima.env), and the localhost replacement in proxy variables
+// (etc_environment). It runs before boot.sh reads them.
 func setCIDataHostAddress(instDir, gw string) error {
-	edits := []struct {
-		file string
-		re   *regexp.Regexp
-		repl string
-	}{
-		{"lima.env", slirpGatewayEnv, "LIMA_CIDATA_SLIRP_GATEWAY=" + gw},
-		{"etc_environment", slirpGatewayURL, "://" + gw + "${1}"},
+	dir := filepath.Join(instDir, filenames.CIDataISODir)
+	env, err := os.ReadFile(filepath.Join(dir, "lima.env"))
+	if err != nil {
+		return err
 	}
-	for _, e := range edits {
-		path := filepath.Join(instDir, filenames.CIDataISODir, e.file)
-		b, err := os.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		if err := osutil.WriteFileBeneathDir(path, e.re.ReplaceAll(b, []byte(e.repl)), 0o700); err != nil {
-			return err
-		}
+	old := networks.SlirpGateway
+	if m := slirpGatewayEnv.FindSubmatch(env); m != nil && len(m[1]) > 0 {
+		old = string(m[1])
 	}
-	return nil
+	// The host of a URL, after any userinfo; not a prefix of a longer address.
+	url := regexp.MustCompile(`(?m)(://(?:[^/@\s"']*@)?)` + regexp.QuoteMeta(old) + `([^0-9.]|$)`)
+	etcEnv, err := os.ReadFile(filepath.Join(dir, "etc_environment"))
+	if err != nil {
+		return err
+	}
+	if err := osutil.WriteFileBeneathDir(filepath.Join(dir, "etc_environment"), url.ReplaceAll(etcEnv, []byte("${1}"+gw+"${2}")), 0o700); err != nil {
+		return err
+	}
+	return osutil.WriteFileBeneathDir(filepath.Join(dir, "lima.env"), slirpGatewayEnv.ReplaceAll(env, []byte("LIMA_CIDATA_SLIRP_GATEWAY="+gw)), 0o700)
 }
