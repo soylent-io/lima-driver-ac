@@ -38,14 +38,15 @@ vmnet networks also keep their bridge pinned (apple/container#2051; #2357 and #2
 ### Apple silicon: Apple's `container`
 
 Install the signed package from Apple's release and run `container system start`; it installs
-Kata's kernel, which lacks `CONFIG_INET_DIAG`. Make the same Containerization kernel the
-default for all containers (it is published by soylent-io/containerization for arm64):
+Kata's kernel, which lacks `CONFIG_INET_DIAG`. Make this repository's guest kernel
+(Containerization's config, built by `.github/workflows/kernel.yml`, see `kernel/`) the default
+for all containers:
 
 ```bash
-v=6.18.67-cz-0.60.0-multiarch.2
+v=6.18.67-ac.1
 container system kernel set --arch arm64 \
-  --tar "https://github.com/soylent-io/containerization/releases/download/0.60.0-multiarch.2/kernel-$v-arm64.tar.zst" \
-  --digest sha256:06367b96a48a3361ed100c51676baa34a926f0cf352f9cc7c5faa41e63a767ad \
+  --tar "https://github.com/soylent-io/lima-driver-ac/releases/download/kernel-$v/kernel-$v-arm64.tar.zst" \
+  --digest sha256:f80ea039e7395abe8f4f2862b17bb6585bedf046376491e2deea7ca40ad36a18 \
   --binary "vmlinux-$v"
 ```
 
@@ -61,7 +62,7 @@ Lima instances only, extract `vmlinux-…` from the archive and set it per insta
 ```yaml
 vmOpts:
   ac:
-    kernel: "~/path/to/vmlinux-6.18.67-cz-0.60.0-multiarch.2"
+    kernel: "~/path/to/vmlinux-6.18.67-ac.1"
 ```
 
 Apple's `container` does not pin vmnet bridges: on macOS 26 a network can lose its route to the
