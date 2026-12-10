@@ -1,0 +1,30 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: make test
+      - run: make dist VERSION="${GITHUB_REF_NAME}"
+      - name: Check the binaries
+        run: |
+          set -eux
+          for f in dist/release/*.tar.gz; do tar -xzOf "$f" libexec/lima/lima-driver-ac > /tmp/d; file /tmp/d; done
+          tar -xzOf dist/release/*-darwin-arm64.tar.gz libexec/lima/lima-driver-ac > /tmp/d
+          chmod +x /tmp/d && /tmp/d --version | grep -Fx "lima-driver-ac ${GITHUB_REF_NAME}"
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes dist/release/*
+        env:
+          GH_TOKEN: ${{ github.token }}

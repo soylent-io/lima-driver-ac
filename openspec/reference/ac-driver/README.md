@@ -45,7 +45,7 @@ Marks: **[v]** checked, with how; **[i]** inferred; **[?]** to check.
 | B5 | Images: publish Lima-ready images (systemd or OpenRC, `sshd`, `sudo`, `sshfs`) for Ubuntu 26.04 and 24.04, Debian 13, Fedora 45, Alpine 3.24, `linux/arm64` and `linux/amd64`, built with Buildah on the build host (F-lima-containers, F-machine-image-reqs) | lima-driver-ac | B2 | [`ac-images`](../../changes/ac-images/) |
 | B6 | Templates: Docker (rootless, rootful) and containerd on Lima's own templates (`base:`); guest socket forwarding for `docker.sock` (Q4, F-ac-skip-socket); kernel features for Docker (F-kernel-docker) | lima-driver-ac | B4, B5 | [`ac-templates`](../../changes/archive/2026-12-10-ac-templates/) (archived) |
 | B7 | Tests and CI: unit tests; Lima's `hack/test-templates.sh` and port-forwarding test with `LIMA_DRIVERS_PATH`; self-hosted runners (Q8); B0's Apple silicon runs (`ac-spike` 3.1, 3.2); the 4-hour load run with discard (Q5) | lima-driver-ac | B3 | — |
-| B8 | Release: binaries for `darwin/arm64` and `darwin/amd64`, Homebrew formula or tap, docs (install into `libexec/lima` or `LIMA_DRIVERS_PATH`) | lima-driver-ac | B6, B7 | — |
+| B8 | Release: binaries for `darwin/arm64` and `darwin/amd64`, Homebrew formula or tap, docs (install into `libexec/lima` or `LIMA_DRIVERS_PATH`) | lima-driver-ac, homebrew-tap | B6, B7 | [`ac-release`](../../changes/ac-release/) |
 | B9 | Upstream: report on lima#3788; agree on name and home (Q6); offer as Lima's AC driver or list it in Lima's driver docs | lima | B8 | — |
 | B10 | Colima: `--vm-type ac` (colima#1335) | colima | B8 | — |
 
@@ -57,6 +57,8 @@ Why this order:
   first `limactl start` works until instances start from OCI images.
 - **B5 apart from B2.** B2 can use one hand-built image; publishing the image set is its own
   work and only gates the templates (B6).
+- **B8–B10 before B7** (2026-12-10, reordered on request): the release and upstream work
+  go first; B7's CI and long runs follow and gate the next release.
 - **B9, B10 last.** Upstream asks for something that works (lima#5279 review); Colima
   builds on a released Lima driver.
 

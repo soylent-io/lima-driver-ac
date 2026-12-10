@@ -4,6 +4,10 @@ GOLANGCI_LINT ?= golangci-lint
 SHELLCHECK ?= shellcheck
 
 BIN = lima-driver-ac
+VERSION ?= $(shell git describe --tags --dirty --always 2>/dev/null)
+LDFLAGS = -s -w -X main.version=$(VERSION)
+# Where Lima looks for drivers below PREFIX: libexec/lima, or lib/lima for Homebrew.
+DRIVERDIR ?= libexec/lima
 
 # Images are built with Buildah on a Linux host over SSH (not acola: rootless Buildah needs
 # the whole subordinate UID range). IMAGES empty means all of images/.
@@ -13,19 +17,35 @@ IMAGES ?=
 ARCHES = amd64 arm64
 OUT = _output
 
-.PHONY: all build install test lint lint-go lint-sh images publish-images clean
+.PHONY: all build install dist test lint lint-go lint-sh images publish-images clean
 
 all: build
 
 build:
 	@for a in $(ARCHES); do \
-		GOOS=darwin GOARCH=$$a $(GO) build -o $(OUT)/$$a/$(BIN) ./cmd/$(BIN) || exit 1; \
+		GOOS=darwin GOARCH=$$a $(GO) build -trimpath -ldflags '$(LDFLAGS)' -o $(OUT)/$$a/$(BIN) ./cmd/$(BIN) || exit 1; \
 	done
 
-# Installs the host-arch binary where Lima looks for external drivers.
+# Installs the host-arch binary where Lima looks for external drivers, and the templates
+# where `template:ac` finds them.
 install: build
-	install -d $(DESTDIR)$(PREFIX)/libexec/lima
-	install -m 755 $(OUT)/$$($(GO) env GOARCH)/$(BIN) $(DESTDIR)$(PREFIX)/libexec/lima/$(BIN)
+	install -d $(DESTDIR)$(PREFIX)/$(DRIVERDIR) $(DESTDIR)$(PREFIX)/share/lima/templates
+	install -m 755 $(OUT)/$$($(GO) env GOARCH)/$(BIN) $(DESTDIR)$(PREFIX)/$(DRIVERDIR)/$(BIN)
+	install -m 644 templates/*.yaml $(DESTDIR)$(PREFIX)/share/lima/templates/
+
+# dist/release: one tarball per arch, laid out below a PREFIX, and SHA256SUMS.
+dist: build
+	rm -rf dist/release
+	@for a in $(ARCHES); do \
+		r=dist/release/$(BIN)-$(VERSION)-darwin-$$a; \
+		install -d $$r/libexec/lima $$r/share/lima/templates $$r/share/doc/$(BIN) || exit 1; \
+		install -m 755 $(OUT)/$$a/$(BIN) $$r/libexec/lima/; \
+		install -m 644 templates/*.yaml $$r/share/lima/templates/; \
+		install -m 644 README.md LICENSE docs/ac.md $$r/share/doc/$(BIN)/; \
+		tar -C $$r -czf $$r.tar.gz --uid 0 --gid 0 libexec share || exit 1; \
+		rm -rf $$r; \
+	done
+	cd dist/release && shasum -a 256 *.tar.gz > SHA256SUMS
 
 test:
 	GOOS=darwin $(GO) test ./...
