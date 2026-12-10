@@ -35,6 +35,20 @@ through netlink `sock_diag`, which needs `CONFIG_INET_DIAG`; container's default
 not have it, so without this option guest ports are not forwarded to the Mac (they are still
 reachable at the instance's address). Containerization's `kernel/` config enables it.
 
+## Mounts
+
+With `mountType: virtiofs` (the default for `ac`), each `mounts` entry is passed to
+`container create --mount type=virtiofs`, read-only unless `writable: true`; Lima's cidata is
+mounted read-only at `/mnt/lima-cidata`. With `mountType: reverse-sshfs`, Lima mounts them over
+SSH itself.
+
+- Mounts are fixed when the instance is created (Virtualization.framework cannot add shares to
+  a running VM). After changing `mounts`, `limactl start` warns; `limactl delete` and
+  `limactl start` apply the change.
+- A path with a comma cannot be mounted (`--mount` is comma-separated).
+- Missing host directories are created.
+- File changes made on the Mac do not raise inotify events in the guest.
+
 ## Behaviour
 
 - **Address:** the instance has its own address on container's network; it changes on every

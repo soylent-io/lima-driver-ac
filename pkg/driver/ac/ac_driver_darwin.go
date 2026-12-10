@@ -52,12 +52,21 @@ func (l *LimaAcDriver) FillConfig(ctx context.Context, cfg *limatype.LimaYAML, _
 	return validateConfig(ctx, cfg)
 }
 
+// Validate also runs in `limactl start`'s own process, so its warnings reach the user
+// (the driver's later logs go to driver.stderr.log only).
 func (l *LimaAcDriver) Validate(ctx context.Context) error {
-	return validateConfig(ctx, l.Instance.Config)
+	if err := validateConfig(ctx, l.Instance.Config); err != nil {
+		return err
+	}
+	l.warnIfMountsChanged()
+	return nil
 }
 
 func validateConfig(_ context.Context, cfg *limatype.LimaYAML) error {
 	if err := ValidateContainerDriverConfig(cfg, vmType, []limatype.MountType{limatype.VIRTIOFS, limatype.REVSSHFS}); err != nil {
+		return err
+	}
+	if err := validateMounts(cfg); err != nil {
 		return err
 	}
 	return validateOpts(cfg)
@@ -147,8 +156,15 @@ func (l *LimaAcDriver) Start(ctx context.Context) (chan error, error) {
 		if opts.Kernel == "" {
 			logrus.Warn("vmOpts.ac.kernel is not set: guest ports are not forwarded on container's default kernel (no CONFIG_INET_DIAG)")
 		}
+		mounts := hostMounts(l.Instance.Config, l.Instance.Dir)
+		if err := ensureMountSources(mounts); err != nil {
+			return nil, err
+		}
 		memory := int(l.Instance.Memory >> 20) // MiB
-		if err := createVM(ctx, createArgs(distroName, ref, l.Instance.CPUs, memory, opts)); err != nil {
+		if err := createVM(ctx, createArgs(distroName, ref, l.Instance.CPUs, memory, opts, mounts)); err != nil {
+			return nil, err
+		}
+		if err := recordMounts(l.Instance.Dir, mounts); err != nil {
 			return nil, err
 		}
 	case limatype.StatusRunning:
@@ -176,6 +192,16 @@ func (l *LimaAcDriver) Start(ctx context.Context) (chan error, error) {
 	}
 
 	return errCh, err
+}
+
+// warnIfMountsChanged: mounts are fixed when the container is created (ac-mounts M3).
+func (l *LimaAcDriver) warnIfMountsChanged() {
+	changed, err := mountsChanged(l.Instance.Dir, hostMounts(l.Instance.Config, l.Instance.Dir))
+	if err != nil {
+		logrus.WithError(err).Warn("Could not compare the instance's mounts")
+	} else if changed {
+		logrus.Warnf("mounts changed since instance %q was created; they apply after `limactl delete %s` and `limactl start`", l.Instance.Name, l.Instance.Name)
+	}
 }
 
 func (l *LimaAcDriver) canRunGUI() bool {

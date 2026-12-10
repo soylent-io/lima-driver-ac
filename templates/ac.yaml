@@ -17,9 +17,12 @@ images:
 #   ac:
 #     kernel: "~/path/to/vmlinuz"
 
-# Host mounts are not passed to the container yet (B4).
+# Fixed when the instance is created; change them with `limactl delete` and `limactl start`.
 mountType: virtiofs
-mounts: []
+mounts:
+- location: "~"
+- location: "/tmp/lima"
+  writable: true
 
 containerd:
   system: false

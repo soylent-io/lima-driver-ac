@@ -244,3 +244,9 @@ default kernel `vmlinuz-6.18.56-208-debug` (amd64).
   start to READY 16.9 s (image local), restart 7.7 s, restart after a killed host agent 9.8 s
   [v: `time`, 2026-12-09].
 
+## B4
+
+- **F-b4-driver-logs** — An external driver's log lines from `Start` and later go only to
+  `<instance>/driver.stderr.log`; lines from `FillConfig` and `Validate`, which `limactl` calls
+  in its own process, reach the user's terminal [v: run 2026-12-10].
+

@@ -9,13 +9,11 @@ import (
 	_ "embed"
 	"fmt"
 	"os/exec"
-	"path/filepath"
 	"strings"
 
 	"github.com/sirupsen/logrus"
 
 	"github.com/lima-vm/lima/v2/pkg/limatype"
-	"github.com/lima-vm/lima/v2/pkg/limatype/filenames"
 	"github.com/lima-vm/lima/v2/pkg/textutil"
 )
 
@@ -57,45 +55,11 @@ func stopVM(ctx context.Context, distroName string) error {
 //go:embed lima-init.TEMPLATE
 var limaBoot string
 
-// copyDir copies a directory.
-func copyDir(ctx context.Context, distroName, src, dst string) error {
-	cmd := exec.CommandContext(ctx, "container", "exec", distroName, "mkdir", "-p", dst)
-	if err := cmd.Run(); err != nil {
-		if exiterr, ok := err.(*exec.ExitError); ok {
-			logrus.Debugf("run stderr: %s", exiterr.Stderr)
-		}
-		return fmt.Errorf("failed to run %v: %w", cmd.Args, err)
-	}
-	logrus.Infof("Copying directory from %q to \"%s:%s\"", src, distroName, dst)
-	tar1 := exec.CommandContext(ctx, "tar", "Cc", src, ".")
-	tar2 := exec.CommandContext(ctx, "container", "exec", "-i", distroName, "tar", "Cx", dst)
-
-	p, err := tar1.StdoutPipe()
-	if err != nil {
-		return err
-	}
-	tar2.Stdin = p
-	if err := tar2.Start(); err != nil {
-		return err
-	}
-	if err := tar1.Run(); err != nil {
-		return err
-	}
-	if err := tar2.Wait(); err != nil {
-		return err
-	}
-	return nil
-}
-
 // provisionVM starts Lima's boot process inside an already imported VM.
 func provisionVM(ctx context.Context, instanceDir, instanceName, distroName string, errCh chan<- error) error {
-	ciDataPath := filepath.Join(instanceDir, filenames.CIDataISODir)
-	// can't mount the cidata, due to problems with virtiofs mounts
-	if err := copyDir(ctx, distroName, ciDataPath, "/mnt/lima-cidata"); err != nil {
-		return fmt.Errorf("failed to copy cidata directory: %w", err)
-	}
+	// cidata is mounted read-only at cidataMountPoint when the container is created.
 	m := map[string]string{
-		"CIDataPath": "/mnt/lima-cidata",
+		"CIDataPath": cidataMountPoint,
 	}
 	limaBootB, err := textutil.ExecuteTemplate(limaBoot, m)
 	if err != nil {

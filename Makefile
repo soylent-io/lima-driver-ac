@@ -7,7 +7,7 @@ BIN = lima-driver-ac
 ARCHES = amd64 arm64
 OUT = _output
 
-.PHONY: all build install test lint clean
+.PHONY: all build install test lint lint-go lint-sh clean
 
 all: build
 
@@ -24,8 +24,12 @@ install: build
 test:
 	GOOS=darwin $(GO) test ./...
 
-lint:
+lint: lint-go lint-sh
+
+lint-go:
 	GOOS=darwin $(GOLANGCI_LINT) run ./...
+
+lint-sh:
 	$(SHELLCHECK) pkg/driver/ac/boot.Linux/*.sh
 
 clean:
