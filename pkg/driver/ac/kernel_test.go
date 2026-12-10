@@ -32,10 +32,10 @@ func TestKernelAsset(t *testing.T) {
 }
 
 func TestResolveKernelPath(t *testing.T) {
-	if k, err := resolveKernel(t.Context(), kernelFromContainer); err != nil || k != "" {
+	if k, err := resolveKernel(t.Context(), kernelFromContainer, "arm64"); err != nil || k != "" {
 		t.Errorf("container: %q, %v", k, err)
 	}
-	if k, err := resolveKernel(t.Context(), "/k/vmlinuz"); err != nil || k != "/k/vmlinuz" {
+	if k, err := resolveKernel(t.Context(), "/k/vmlinuz", "arm64"); err != nil || k != "/k/vmlinuz" {
 		t.Errorf("path: %q, %v", k, err)
 	}
 }

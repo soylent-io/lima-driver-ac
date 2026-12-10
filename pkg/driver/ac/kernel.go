@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 
 	"github.com/lima-vm/lima/v2/pkg/downloader"
 	"github.com/lima-vm/lima/v2/pkg/lockutil"
@@ -46,8 +45,8 @@ func kernelAsset(goarch string) (url string, d digest.Digest, member string, err
 }
 
 // resolveKernel returns the kernel for `container create --kernel`, or "" for container's
-// default: vmOpts.ac.kernel unset means this repository's guest kernel.
-func resolveKernel(ctx context.Context, kernel string) (string, error) {
+// default: vmOpts.ac.kernel unset means this repository's guest kernel for the host's goarch.
+func resolveKernel(ctx context.Context, kernel, goarch string) (string, error) {
 	switch kernel {
 	case kernelFromContainer:
 		return "", nil
@@ -56,7 +55,7 @@ func resolveKernel(ctx context.Context, kernel string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		return defaultKernel(ctx, filepath.Join(ucd, "lima-driver-ac"), runtime.GOARCH)
+		return defaultKernel(ctx, filepath.Join(ucd, "lima-driver-ac"), goarch)
 	}
 	return kernel, nil
 }
@@ -85,7 +84,12 @@ func defaultKernel(ctx context.Context, cacheDir, goarch string) (string, error)
 			downloader.WithExpectedDigest(d), downloader.WithDecompress(false),
 			downloader.WithDescription("guest kernel "+kernelRelease))
 		if err != nil {
-			return fmt.Errorf("downloading the guest kernel: %w", err)
+			return fmt.Errorf("downloading the guest kernel (vmOpts.ac.kernel: %s uses container's default): %w", kernelFromContainer, err)
+		}
+		// Left by an extraction that was killed.
+		old, _ := filepath.Glob(filepath.Join(dir, "extract-*"))
+		for _, o := range old {
+			_ = os.RemoveAll(o)
 		}
 		tmp, err := os.MkdirTemp(dir, "extract-")
 		if err != nil {

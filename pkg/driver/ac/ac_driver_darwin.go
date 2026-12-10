@@ -8,8 +8,10 @@ import (
 	"embed"
 	"fmt"
 	"net"
+	"runtime"
 
 	"github.com/sirupsen/logrus"
+	"golang.org/x/sys/unix"
 
 	"github.com/lima-vm/lima/v2/pkg/driver"
 	"github.com/lima-vm/lima/v2/pkg/limatype"
@@ -28,6 +30,15 @@ type LimaAcDriver struct {
 }
 
 var _ driver.Driver = (*LimaAcDriver)(nil)
+
+// hostGOARCH is the Mac's arch, which the guest kernel must match: arm64 also for an amd64
+// driver under Rosetta.
+func hostGOARCH() string {
+	if t, err := unix.SysctlUint32("sysctl.proc_translated"); err == nil && t == 1 {
+		return "arm64"
+	}
+	return runtime.GOARCH
+}
 
 func New() *LimaAcDriver {
 	return &LimaAcDriver{
@@ -164,7 +175,7 @@ func (l *LimaAcDriver) Start(ctx context.Context) (chan error, error) {
 		if err != nil {
 			return nil, err
 		}
-		if opts.Kernel, err = resolveKernel(ctx, opts.Kernel); err != nil {
+		if opts.Kernel, err = resolveKernel(ctx, opts.Kernel, hostGOARCH()); err != nil {
 			return nil, err
 		}
 		mounts := hostMounts(l.Instance.Config, l.Instance.Dir)

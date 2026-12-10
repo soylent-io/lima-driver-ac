@@ -29,9 +29,9 @@ jobs:
           ksource=$(sed -n 's/^KSOURCE ?= //p' kernel/Makefile)
           version=$(basename "$ksource" .tar.xz | sed 's/^linux-//')
           release=${GITHUB_REF_NAME#kernel-}
-          case "$release" in
-          "$version"-ac.[0-9]*) ;;
-          *) echo "tag $GITHUB_REF_NAME: want kernel-$version-ac.<n>" >&2; exit 1 ;;
+          n=${release#"$version"-ac.}
+          case "$n" in
+          "$release" | "" | *[!0-9]*) echo "tag $GITHUB_REF_NAME: want kernel-$version-ac.<n>" >&2; exit 1 ;;
           esac
           {
             echo "RELEASE=$release"
