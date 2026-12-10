@@ -19,7 +19,7 @@ rules:
     - A change names its block, links the findings it acts on, and updates its row in reference/ac-driver/README.md in the same commit
     - Say which repository each part lands in (lima-driver-ac, container, or upstream lima/colima/apple)
   specs:
-    - A requirement says what holds for a Lima instance with `vmType: ac`; it names the host architecture when it holds on one only
+    - "A requirement says what holds for a Lima instance with `vmType: ac`; it names the host architecture when it holds on one only"
   tasks:
     - A task that boots an instance names the host it needs (Intel Mac or Apple silicon Mac); nothing is marked done from a run on the other one
     - Code taken from lima-vm/lima PRs keeps its authors (commit authorship or Co-authored-by) and SPDX headers (D-attribution)

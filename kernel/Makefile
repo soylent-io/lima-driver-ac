@@ -40,9 +40,10 @@ BIN_DIR := $(abspath $(MAKEFILE_DIR)/../_output/kernel)
 .DEFAULT_GOAL := all
 
 .PHONY: all
-all: kernel-build-image
-all: kernel-build
-all: kernel-install
+all:
+	$(MAKE) -f $(lastword $(MAKEFILE_LIST)) kernel-build-image
+	$(MAKE) -f $(lastword $(MAKEFILE_LIST)) kernel-build
+	$(MAKE) -f $(lastword $(MAKEFILE_LIST)) kernel-install
 
 # LINUX_RUNNER is docker (default) or container (apple/container). LOCALVERSION is the
 # kernel release suffix; .github/workflows/kernel.yml sets -ac.<n>.
