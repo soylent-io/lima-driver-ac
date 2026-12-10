@@ -21,6 +21,7 @@ This repository builds them for `linux/amd64` and `linux/arm64`, as
 | `templates/ac-debian-13.yaml` | `debian:13` |
 | `templates/ac-fedora-45.yaml` | `fedora:45` |
 | `templates/ac-alpine-3.24.yaml` | `alpine:3.24` (OpenRC) |
+| (Colima, `--vm-type ac --runtime docker`) | `ubuntu:26.04-docker`: `ubuntu:26.04` with Docker Engine |
 
 `make images` builds them with Buildah on a Linux host (`IMAGE_HOST`, default
 `acola-builder`) over SSH into `dist/images/<distro>-<version>.tar`, one multi-arch OCI
@@ -83,4 +84,17 @@ SSH itself.
   agent dies, the container keeps running; `limactl list` shows the instance `Stopped` and
   `limactl start` restarts it.
 - **Clock:** set from the host by `container`; Lima's NTP wait is skipped.
+
+## Colima
+
+Colima's `--vm-type ac` (branch `vm-type-ac` of soylent-io/colima, proposed for
+abiosoft/colima#1335) runs the Colima VM through this driver, with the `docker` or `none`
+runtime:
+
+```bash
+colima start --vm-type ac --runtime docker
+```
+
+It starts from `ubuntu:26.04-docker` (Colima expects the runtime preinstalled), keeps container
+data on the instance's root disk, and uses `container`'s network.
 
