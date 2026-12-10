@@ -4,8 +4,8 @@ A [Lima](https://lima-vm.io) external VM driver that runs a Lima instance as an
 [Apple container](https://github.com/apple/container) (`vmType: ac`). On Intel Macs it uses
 the [soylent-io/container](https://github.com/soylent-io/container) fork.
 
-**Status:** experimental, macOS 26 (Intel with soylent-io/container; Apple silicon with
-Apple's `container`). The plan is in
+**Status:** experimental, macOS 26 (Intel with soylent-io/container, tested; Apple silicon with
+Apple's `container`, built but untested). The plan is in
 [`openspec/reference/ac-driver/`](openspec/reference/ac-driver/README.md).
 
 ## Install

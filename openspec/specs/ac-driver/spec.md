@@ -94,7 +94,8 @@ instance is created, and a later change SHALL be reported at start.
 With `lima-driver-ac` in `LIMA_DRIVERS_PATH`, `limactl start --vm-type=ac` SHALL start a Lima
 instance as an Apple `container` from a Lima-ready OCI image, and `limactl shell` SHALL open a
 shell in it as the host user with passwordless `sudo` and network access, on an Intel Mac with
-soylent-io/container and on an Apple silicon Mac with Apple's `container`.
+soylent-io/container and on an Apple silicon Mac with Apple's `container` (Apple silicon untested,
+Q8).
 
 #### Scenario: First start
 

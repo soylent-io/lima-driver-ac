@@ -51,6 +51,9 @@ apple/container#1772 and uses the same images a `container machine` could
 (F-fork-intel), guests of the host's architecture only. Images and templates carry both
 arches. The development Mac is Intel; Apple silicon checks need another Mac (Q8).
 
+Refined 2026-12-10: no Apple silicon Mac is available, so every Apple silicon run is
+skipped; the arm64 binaries and images are built and published but untested.
+
 ## D-attribution — keep the authors of the starting code
 
 2026-12-09. The driver starts from PR #5279's `pkg/driver/ac` and helpers, which carry
