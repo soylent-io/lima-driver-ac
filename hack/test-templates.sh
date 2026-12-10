@@ -8,16 +8,23 @@
 #   AC_KEEP     non-empty: keep the instances (for debugging; delete them before rerunning)
 # Usage: hack/test-templates.sh [<template> ...]   (default: ac-containerd ac-docker ac-alpine-3.24)
 set -euo pipefail
-cd "$(dirname "$0")/.."
-root=$PWD
-
+# Relative to the caller's directory.
 if [ -n "${AC_KERNEL:-}" ]; then
 	AC_KERNEL=$(cd "$(dirname "$AC_KERNEL")" && pwd)/$(basename "$AC_KERNEL")
 fi
+if [ -n "${LIMA_SRC:-}" ]; then
+	LIMA_SRC=$(cd "$LIMA_SRC" && pwd)
+fi
+cd "$(dirname "$0")/.."
+root=$PWD
+
 lima_version=$(go list -m -f '{{.Version}}' github.com/lima-vm/lima/v2)
 : "${LIMA_SRC:=$root/.cache/lima-src}"
 if [ ! -d "$LIMA_SRC" ]; then
 	git clone -q --depth 1 --branch "$lima_version" https://github.com/lima-vm/lima.git "$LIMA_SRC"
+elif [ "$(git -C "$LIMA_SRC" describe --tags --exact-match 2>/dev/null)" != "$lima_version" ]; then
+	echo "hack/test-templates.sh: $LIMA_SRC is not Lima $lima_version (go.mod); remove it to re-clone" >&2
+	exit 1
 fi
 # A patched copy of Lima's script, next to it (it sources hack/common.inc.sh):
 # - Lima takes the first macOS interface with an address as the host's LAN IP; one without a
@@ -36,7 +43,7 @@ if [ -n "${AC_KEEP:-}" ] && ! grep -q '^: keep$' "$lima_test"; then
 	exit 1
 fi
 export LIMA_HOME=${LIMA_HOME:-$HOME/.lima-ac-test}
-LIMA_DRIVERS_PATH=$root/_output/$(go env GOARCH)
+LIMA_DRIVERS_PATH=$root/_output/${ARCH:-$(go env GOARCH)}
 export LIMA_DRIVERS_PATH
 
 templates=("$@")
@@ -46,7 +53,7 @@ templates=("$@")
 # "alpine*" skips systemd and the container engine, others use nerdctl.
 test_name() {
 	case "$1" in
-	ac-docker) echo docker ;;
+	ac-docker | ac-docker-rootful) echo docker ;;
 	ac-alpine-*) echo "alpine-${1#ac-alpine-}" ;;
 	*) echo "$1" ;;
 	esac
@@ -60,7 +67,7 @@ for t in "${templates[@]}"; do
 	file=$work/$name.yaml
 	{
 		printf 'base: %s\n' "$root/templates/$t.yaml"
-		[ -z "${AC_KERNEL:-}" ] || printf 'vmOpts:\n  ac:\n    kernel: %s\n' "$AC_KERNEL"
+		[ -z "${AC_KERNEL:-}" ] || printf 'vmOpts:\n  ac:\n    kernel: "%s"\n' "$AC_KERNEL"
 	} | limactl tmpl copy --embed - "$file"
 	echo "=== $t (as $name)"
 	if ! "$lima_test" "$file"; then

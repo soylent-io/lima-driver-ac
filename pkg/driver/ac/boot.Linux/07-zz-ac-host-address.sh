@@ -10,4 +10,4 @@ gw=$(ip -4 route show default | awk '{print $3; exit}')
 [ -n "$gw" ] || exit 0
 sed -i '/[[:space:]]host\.lima\.internal$/d' /etc/hosts
 printf '%s\thost.lima.internal\n' "$gw" >>/etc/hosts
-[ ! -f /etc/environment ] || sed -i "s#://192\.168\.5\.2\([:/\"]\)#://${gw}\1#g" /etc/environment
+[ ! -f /etc/environment ] || sed -i -E "s#://192\.168\.5\.2([:/\"]|$)#://${gw}\1#g" /etc/environment

@@ -158,7 +158,7 @@ SSH itself.
 
 ## Colima
 
-Colima's `--vm-type ac` (branch `vm-type-ac` of soylent-io/colima, proposed for
+Colima's `--vm-type ac` (branch `vm-type-ac` of soylent-io/colima, abiosoft/colima#1687 for
 abiosoft/colima#1335) runs the Colima VM through this driver, with the `docker` or `none`
 runtime:
 

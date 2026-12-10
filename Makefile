@@ -29,21 +29,23 @@ build:
 
 # Installs the ARCH binary where Lima looks for external drivers, and the templates where
 # `template:ac` finds them.
-install: build install-files
+install: build
+	$(MAKE) --no-print-directory install-files
 
 install-files:
 	install -d $(DESTDIR)$(PREFIX)/$(DRIVERDIR) $(DESTDIR)$(PREFIX)/share/lima/templates
 	install -m 755 $(OUT)/$(ARCH)/$(BIN) $(DESTDIR)$(PREFIX)/$(DRIVERDIR)/$(BIN)
 	install -m 644 templates/*.yaml $(DESTDIR)$(PREFIX)/share/lima/templates/
 
-# dist/release: one tarball per arch, laid out below a PREFIX, and SHA256SUMS.
+# dist/release: one tarball per arch, laid out below a PREFIX, and SHA256SUMS. Files only:
+# directory entries would reset the owner and mode of an existing PREFIX/share on extraction.
 dist: build
 	rm -rf dist/release
 	@for a in $(ARCHES); do \
 		r=dist/release/$(BIN)-$(VERSION)-darwin-$$a; \
 		$(MAKE) --no-print-directory install-files DESTDIR=$$r PREFIX= ARCH=$$a DRIVERDIR=libexec/lima || exit 1; \
 		install -d $$r/share/doc/$(BIN) && install -m 644 README.md LICENSE docs/ac.md $$r/share/doc/$(BIN)/; \
-		tar -C $$r -czf $$r.tar.gz --uid 0 --gid 0 libexec share || exit 1; \
+		tar -C $$r -czf $$r.tar.gz --uid 0 --gid 0 $$(cd $$r && find libexec share -type f) || exit 1; \
 		rm -rf $$r; \
 	done
 	cd dist/release && shasum -a 256 *.tar.gz > SHA256SUMS
@@ -54,7 +56,7 @@ test:
 # Lima's template tests against the ac templates; boots instances (see hack/test-templates.sh).
 test-templates:
 	$(MAKE) --no-print-directory build ARCHES=$(ARCH)
-	hack/test-templates.sh $(TEMPLATES)
+	ARCH=$(ARCH) hack/test-templates.sh $(TEMPLATES)
 
 lint: lint-go lint-sh
 
