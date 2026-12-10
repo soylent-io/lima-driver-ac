@@ -188,6 +188,9 @@ func (l *LimaAcDriver) Start(ctx context.Context) (chan error, error) {
 
 	errCh := make(chan error)
 
+	if err := overrideCIData(l.Instance.Dir); err != nil {
+		return nil, err
+	}
 	if err := startVM(ctx, distroName); err != nil {
 		return nil, err
 	}

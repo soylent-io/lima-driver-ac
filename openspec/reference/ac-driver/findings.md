@@ -334,3 +334,12 @@ all; Lima 2.3 has no `FillConfig`.
   (`pkg/usrlocal.LibexecLima`, `ShareLima`, `pkg/templatestore`) [v: a `make dist` tarball
   extracted next to a `limactl` symlink: `vmTypes` lists `ac`, `template:ac` and
   `template:ac-docker` resolve].
+- **F-b8-ntp-override** — An instance failed to boot: Lima's own `00-check-rtc-and-wait-ntp.sh`
+  ran instead of the driver's script of the same name (`systemctl stop systemd-timesyncd`:
+  "Unit not loaded"). Lima 2.3 adds both to the cidata layout, sorts it with an unstable sort
+  and writes without truncation (F-b0-ntp), so which one survives varies between runs
+  [v: `~/.lima/<inst>/cidata/boot.Linux/00-check-rtc-and-wait-ntp.sh` held Lima's script,
+  2026-12-10]. The driver no longer ships it as a boot script; `Start` overwrites the file in
+  `<instance>/cidata` (Lima writes cidata before calling the driver) [v: READY, the guest's
+  `/mnt/lima-cidata` copy is the driver's]. Upstream fix: lima-vm/lima#5993.
+

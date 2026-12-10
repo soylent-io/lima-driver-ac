@@ -14,7 +14,6 @@ func TestBootScripts(t *testing.T) {
 	}
 	for _, want := range []string{
 		"boot.essential.Linux/00-00-no-cloud-init-setup.sh",
-		"boot.Linux/00-check-rtc-and-wait-ntp.sh",
 		"boot.Linux/00-disable-networkd-wait-online.sh",
 		"boot.Linux/05-ac-discard.sh",
 		"boot.Linux/05-ac-modules-builtin.sh",
@@ -23,6 +22,10 @@ func TestBootScripts(t *testing.T) {
 		if len(scripts[want]) == 0 {
 			t.Errorf("missing or empty %s", want)
 		}
+	}
+	// Replacing a script of Lima's goes through overrideCIData, not BootScripts.
+	if _, ok := scripts["boot.Linux/00-check-rtc-and-wait-ntp.sh"]; ok {
+		t.Error("boot.Linux/00-check-rtc-and-wait-ntp.sh must not be a boot script")
 	}
 	for name, content := range scripts {
 		if !strings.HasPrefix(name, "boot.") || strings.Count(name, "/") != 1 {

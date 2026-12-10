@@ -95,7 +95,8 @@ func ValidateContainerDriverConfig(cfg *limatype.LimaYAML, driverName string, al
 
 	if cfg.Mounts != nil {
 		for i, mount := range cfg.Mounts {
-			if unknown := reflectutil.UnknownNonEmptyFields(mount); len(unknown) > 0 {
+			// SSHFS applies with reverse-sshfs; NineP is filled by Lima's defaults (9p is rejected).
+			if unknown := reflectutil.UnknownNonEmptyFields(mount, "Location", "MountPoint", "Writable", "SSHFS", "NineP"); len(unknown) > 0 {
 				logrus.Warnf("Ignoring: vmType %s: mounts[%d]: %+v", driverName, i, unknown)
 			}
 		}

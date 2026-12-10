@@ -6,7 +6,9 @@
 - [x] 1.4 README: Homebrew, tarball, `LIMA_DRIVERS_PATH`, `template:ac`
 - [x] 1.5 Defaults filled in `Configure` (F-b8-configure); `mountType` optional in templates
 - [x] 1.6 `.github/workflows/ci.yml`: test, build and lint on an Intel and an Apple silicon runner (the first v0.1.0 run failed on an arm64-only test bug)
-- [ ] 1.7 Intel Mac: `limactl create` from a template without `mountType` does not panic (waits for `container`)
+- [x] 1.7 Intel Mac: `limactl create` and `start` from a template without `mountType`: READY, virtiofs mounts [v: 2026-12-10]
+- [x] 1.8 Lima's NTP script replaced by overwriting it in cidata at start, not through `BootScripts` (F-b8-ntp-override); mounts' `Location`, `MountPoint`, `Writable` no longer reported as ignored
+- [ ] 1.9 Release v0.1.1 with 1.8; tap formula updated
 
 ## 2. Homebrew tap (homebrew-tap)
 
