@@ -1,9 +1,11 @@
 ## Why
 
-Lima forwards guest ports only on a guest kernel with `CONFIG_INET_DIAG` (lima-vm/lima#5992,
-F-b0-inet-diag). Kata's kernel, which Apple's `container` installs, lacks it, and Apple will not
-publish another kernel (apple/container#2632 declined: "we have to use Kata"). The kernel with it
-was built and published by soylent-io/containerization; it belongs with the driver that needs it.
+Block B11 of `openspec/reference/ac-driver/README.md`. Lima forwards guest ports only on a
+guest kernel with `CONFIG_INET_DIAG` (lima-vm/lima#5992,
+[F-b0-inet-diag](../../reference/ac-driver/findings.md)). Kata's kernel, which Apple's
+`container` installs, lacks it, and Apple will not publish another kernel (apple/container#2632
+declined: "we have to use Kata"). The kernel with it was built and published by
+soylent-io/containerization; it belongs with the driver that needs it.
 
 ## What Changes
 
