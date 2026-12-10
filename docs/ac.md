@@ -49,10 +49,11 @@ container system kernel set --arch arm64 \
   --binary "vmlinux-$v"
 ```
 
-This step is not needed once Apple's `container` installs a kernel with `CONFIG_INET_DIAG`:
-either Kata enables it ([kata-containers#14669](https://github.com/kata-containers/kata-containers/pull/14669))
-and `container` moves to that Kata release, or `container` defaults to Containerization's kernel
-([apple/container#2632](https://github.com/apple/container/pull/2632)). Both are open.
+This step is not needed once Kata's kernel has `CONFIG_INET_DIAG`
+([kata-containers#14669](https://github.com/kata-containers/kata-containers/pull/14669), open)
+and Apple's `container` moves to that Kata release. Apple keeps Kata's kernel: a change to
+default to Containerization's kernel was declined
+([apple/container#2632](https://github.com/apple/container/pull/2632)).
 
 `container system kernel set --recommended` goes back to Apple's kernel. To use the kernel for
 Lima instances only, extract `vmlinux-…` from the archive and set it per instance instead:
