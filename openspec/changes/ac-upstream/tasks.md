@@ -16,7 +16,7 @@ Go tests and golangci-lint pass (Linux tests on the build host).
 - [x] 2.4 Draft PRs opened: lima#5993 (2.1), lima#5994 (2.3), lima#5995 (2.2)
 - [x] 2.4b DCO sign-off (the user's, at their request), PRs marked ready
 - [x] 2.5 lima#5992 comment: `ac` ships a guest kernel with `CONFIG_INET_DIAG` (https://github.com/lima-vm/lima/issues/5992#issuecomment-7585627545)
-- [ ] 2.6 soylent-io/container: default kernel with `CONFIG_INET_DIAG` (containerization fork's kernel), handed to the container session
+- [x] 2.6 soylent-io/container: default kernel with `CONFIG_INET_DIAG` (containerization fork's kernel), handed to the container session; superseded by [`ac-kernel`](../ac-kernel/): the driver boots its own kernel, soylent-io/container stays on Kata's
 
 ## 3. Follow-up
 

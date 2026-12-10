@@ -9,7 +9,12 @@
 
 The driver runs every instance with the `container` CLI on `PATH`: Apple's
 [`container`](https://github.com/apple/container/releases) 1.7.1 or later on Apple silicon,
-[soylent-io/container](https://github.com/soylent-io/container/releases) on Intel.
+[soylent-io/container](https://github.com/soylent-io/container/releases) 1.7.1-multiarch.3 or later
+on Intel.
+
+**Not tested on Apple silicon:** no Apple silicon Mac was available (Q8 in
+[the plan](../openspec/reference/ac-driver/README.md)); the arm64 driver, images and kernel are
+built and published, but untested.
 
 ### Guest kernel
 
@@ -24,8 +29,8 @@ the archive for the Mac's arch, checks its pinned digest and keeps the kernel in
 
 `vmOpts.ac.kernel` (see [Options](#options)) sets another kernel, or `container` for
 `container`'s default kernel; without `CONFIG_INET_DIAG` guest ports are then reachable only at
-the instance's own address, not at `127.0.0.1` on the Mac. This is no longer needed once Kata's
-kernel has `CONFIG_INET_DIAG`
+the instance's own address, not at `127.0.0.1` on the Mac. The driver's own kernel is no longer
+needed once Kata's kernel has `CONFIG_INET_DIAG`
 ([kata-containers#14669](https://github.com/kata-containers/kata-containers/pull/14669), open)
 and `container` moves to that Kata release.
 
@@ -37,10 +42,6 @@ Mac ([apple/container#2051](https://github.com/apple/container/issues/2051)).
 [apple/container#2357](https://github.com/apple/container/pull/2357) and
 [#2633](https://github.com/apple/container/pull/2633) (open; in soylent-io/container), and in the
 macOS 27.3 beta.
-
-**Not tested on Apple silicon:** no Apple silicon Mac was available (Q8 in
-[the plan](../openspec/reference/ac-driver/README.md)); the arm64 driver, images and kernel are
-built and published, but untested.
 
 ## Images
 

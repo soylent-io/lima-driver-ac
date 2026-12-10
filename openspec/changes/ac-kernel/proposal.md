@@ -20,4 +20,6 @@ was built and published by soylent-io/containerization; it belongs with the driv
 
 ## Impact
 
-- lima-driver-ac: `kernel/`, `.github/workflows/kernel.yml`, `docs/ac.md`, `.gitignore`.
+- lima-driver-ac: `kernel/`, `.github/workflows/kernel.yml`, `pkg/driver/ac/` (`kernel.go`,
+  `opts.go`, `ac_driver_darwin.go`), `templates/`, `hack/test-templates.sh`, `Makefile`,
+  `README.md`, `docs/ac.md`, `.gitignore`.
