@@ -362,7 +362,7 @@ all; Lima 2.3 has no `FillConfig`.
   first `curl`/`dig` with `timeout 3m`; MacPorts' `timeout` port (`/opt/local/bin/timeout`,
   not coreutils) reads `3m` as 3 seconds and kills them. With GNU `timeout` the first request
   succeeds after one retry: the container's server is not listening yet [v: 2026-12-12].
-  `hack/test-templates.sh` puts its own `hack/bin/timeout` (Perl) first in `PATH`.
+  `hack/test-templates.sh` puts its own `hack/bin/timeout` (bash) first in `PATH`.
 - **F-b7-default-kernel** — soylent-io/container 1.7.1-multiarch.3's default kernel
   (Containerization's 6.18.67) has `CONFIG_INET_DIAG`: `template:ac` without
   `vmOpts.ac.kernel` forwards a guest listener on 8091 to `127.0.0.1:8091` [v: 2026-12-10].
