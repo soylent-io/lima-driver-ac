@@ -26,7 +26,7 @@ Or a release tarball, extracted into the prefix `limactl` is installed in (`/opt
 MacPorts, `/usr/local` for the release tarball of Lima):
 
 ```bash
-VERSION=v0.1.3
+VERSION=v0.1.4
 curl -fsSL https://github.com/soylent-io/lima-driver-ac/releases/download/$VERSION/lima-driver-ac-$VERSION-darwin-$(uname -m | sed s/x86_64/amd64/).tar.gz \
   | sudo tar -C /opt/local -xzf -
 ```
