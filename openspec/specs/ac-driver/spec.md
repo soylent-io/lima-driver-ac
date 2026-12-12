@@ -62,9 +62,9 @@ and on delete remove its container but not its image.
 
 ### Requirement: Guest ports reach the Mac
 
-With `vmOpts.ac.kernel` naming a kernel built with `CONFIG_INET_DIAG`, a TCP port the guest
-listens on SHALL be forwarded to the same port on the Mac's `127.0.0.1`, and
-`host.lima.internal` SHALL resolve in the guest to an address of the Mac.
+With `vmOpts.ac.kernel` unset (the driver's own guest kernel) or naming a kernel built with
+`CONFIG_INET_DIAG`, a TCP port the guest listens on SHALL be forwarded to the same port on the
+Mac's `127.0.0.1`, and `host.lima.internal` SHALL resolve in the guest to an address of the Mac.
 
 #### Scenario: Guest server
 
@@ -155,3 +155,24 @@ prefix of `limactl`, install the driver where Lima finds it and the templates as
 
 - **WHEN** `brew install soylent-io/tap/lima-driver-ac` has run
 - **THEN** `limactl info` lists `ac` in `vmTypes`
+
+### Requirement: Colima runs on ac
+
+Colima with `--vm-type ac --runtime docker` SHALL start an `ac` instance from the
+`ubuntu:26.04-docker` image and serve Docker through its `colima-<profile>` context.
+
+#### Scenario: Docker through Colima
+
+- **WHEN** `colima start --vm-type ac --runtime docker` has finished on a Mac with `container` and the driver installed
+- **THEN** `docker run --rm hello-world` succeeds with the Colima context
+
+### Requirement: The driver's own guest kernel
+
+With `vmOpts.ac.kernel` unset, the driver SHALL boot the guest kernel pinned in
+`pkg/driver/ac/kernel.go` from this repository's release, downloaded once and checked against
+its pinned digest; `vmOpts.ac.kernel: container` SHALL keep `container`'s default kernel.
+
+#### Scenario: First start
+
+- **WHEN** an instance is created with no `vmOpts.ac.kernel`
+- **THEN** `uname -r` in the guest is the pinned kernel release
