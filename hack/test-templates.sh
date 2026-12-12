@@ -70,6 +70,18 @@ fi
 q="'" # AC_KERNEL in a single-quoted YAML scalar
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+
+# Lima's script needs GNU timeout ("3m"); MacPorts' timeout port reads "3m" as 3 seconds.
+if ! timeout --version 2>/dev/null | grep -q GNU; then
+	gnu_timeout=$(command -v gtimeout) || {
+		echo "hack/test-templates.sh: needs GNU timeout (coreutils)" >&2
+		exit 1
+	}
+	mkdir "$work/bin"
+	ln -s "$gnu_timeout" "$work/bin/timeout"
+	PATH=$work/bin:$PATH
+fi
+
 failed=()
 for t in "${templates[@]}"; do
 	name=$(test_name "$t")

@@ -358,24 +358,11 @@ all; Lima 2.3 has no `FillConfig`.
   address as the host's LAN IP; on this Mac that is Thunderbolt Bridge (172.16.0.1, no link),
   which the Mac cannot reach even for its own listener. The wrapper uses the default route's
   interface instead [v: Python listener on 0.0.0.0, curl to each address].
-- **F-b7-first-conn-hang** — Open. In Lima's template test the first connection to a newly
-  forwarded container port (`nerdctl`/`docker run -p`, TCP or UDP), made as soon as the
-  container starts, hangs: Lima opens the host listener and a gRPC tunnel
-  (`tcp-127.0.0.1:8080-1`) that does not complete; that tunnel closed only hours later when
-  other traffic used the port. Later connections work, and the port works from the guest
-  [v: 5 of 6 test runs on 2026-12-10, kept instance with `AC_KEEP=1`]. Not reproduced by hand
-  (with an image already pulled, or with no backend listening: the close propagates). Lima's
-  own vmTypes reach the guest agent over vsock; `ac` uses `ga.sock` forwarded over SSH. Next:
-  run the test with `LIMA_SSH_PORT_FORWARDER=true`, and a `vz` template through the same
-  harness, to tell an `ac`-specific cause from a Lima one. Still there with soylent-io/container
-  1.7.1-multiarch.3 (pinned vmnet bridges, default kernel with `CONFIG_INET_DIAG`), so not
-  the network bug apple/container#2051 [v: 3 of 3 templates, 2026-12-10]. Narrowed down
-  (2026-12-10): `ac`-specific, Lima's own `vz` passes the same test on this Mac (default.yaml
-  renamed, so the vsock check is skipped); it also hangs with Lima's SSH port forwarder
-  (`LIMA_SSH_PORT_FORWARDER=true`), so not the gRPC tunnel; inside the guest the first request
-  to the published port succeeds at once. What both forwarders share on `ac` and not on `vz` is
-  SSH to the container's address over vmnet (guest `eth0` MTU 1280). Next: capture packets on
-  the vmnet bridge and the guest's `eth0` during a hang.
+- **F-b7-first-conn-hang** — Resolved: not a driver bug. Lima's template test bounds its
+  first `curl`/`dig` with `timeout 3m`; MacPorts' `timeout` port (`/opt/local/bin/timeout`,
+  not coreutils) reads `3m` as 3 seconds and kills them. With GNU `timeout` the first request
+  succeeds after one retry: the container's server is not listening yet [v: 2026-12-12].
+  `hack/test-templates.sh` puts `gtimeout` first in `PATH` when `timeout` is not GNU.
 - **F-b7-default-kernel** — soylent-io/container 1.7.1-multiarch.3's default kernel
   (Containerization's 6.18.67) has `CONFIG_INET_DIAG`: `template:ac` without
   `vmOpts.ac.kernel` forwards a guest listener on 8091 to `127.0.0.1:8091` [v: 2026-12-10].
