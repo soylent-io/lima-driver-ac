@@ -61,8 +61,8 @@ This repository builds them for `linux/amd64` and `linux/arm64`, as
 | `templates/ac-alpine-3.24.yaml` | `alpine:3.24` (OpenRC) |
 | (Colima, `--vm-type ac --runtime docker`) | `ubuntu:26.04-docker`: `ubuntu:26.04` with Docker Engine |
 
-`make images` builds them with Buildah on a Linux host (`IMAGE_HOST`, default
-`acola-builder`) over SSH into `dist/images/<distro>-<version>.tar`, one multi-arch OCI
+`make images` builds them with Buildah on a Linux host (`make images IMAGE_HOST=<host>`)
+over SSH into `dist/images/<distro>-<version>.tar`, one multi-arch OCI
 archive each; `container image load -i` takes them. `make publish-images` pushes them from that
 host (`skopeo login ghcr.io` there first).
 

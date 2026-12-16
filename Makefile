@@ -10,16 +10,16 @@ LDFLAGS = -s -w -X main.version=$(VERSION)
 # Where Lima looks for drivers below PREFIX: libexec/lima, or lib/lima for Homebrew.
 DRIVERDIR ?= libexec/lima
 
-# Images are built with Buildah on a Linux host over SSH (not acola: rootless Buildah needs
-# the whole subordinate UID range). IMAGES empty means all of images/.
-IMAGE_HOST ?= acola-builder
+# Images are built with Buildah on a Linux host over SSH: IMAGE_HOST, no default. Rootless
+# Buildah needs the whole subordinate UID range. IMAGES empty means all of images/.
+IMAGE_HOST ?=
 IMAGE_SRC ?= .cache/lima-driver-ac/src
 IMAGES ?=
 ARCHES = amd64 arm64
 ARCH = $(shell $(GO) env GOARCH)
 OUT = _output
 
-.PHONY: all build install install-files dist test test-templates lint lint-go lint-sh images publish-images clean
+.PHONY: all build install install-files dist test test-templates lint lint-go lint-sh images publish-images image-host clean
 
 all: build
 
@@ -68,7 +68,10 @@ lint-go:
 lint-sh:
 	$(SHELLCHECK) pkg/driver/ac/boot.Linux/*.sh pkg/driver/ac/cidata-override/*/*.sh hack/*.sh kernel/build.sh
 
-images:
+image-host:
+	@[ -n "$(IMAGE_HOST)" ] || { echo "set IMAGE_HOST=<Linux host with Buildah>" >&2; exit 1; }
+
+images: image-host
 	ssh $(IMAGE_HOST) mkdir -p $(IMAGE_SRC)
 	rsync -a --delete images hack $(IMAGE_HOST):$(IMAGE_SRC)/
 	ssh $(IMAGE_HOST) 'cd $(IMAGE_SRC) && hack/build-images.sh $(IMAGES)'
@@ -76,7 +79,7 @@ images:
 	rsync -a $(IMAGE_HOST):$(IMAGE_SRC)/dist/images/ dist/images/
 
 # Pushes the archives from the build host; `skopeo login` there first.
-publish-images:
+publish-images: image-host
 	ssh $(IMAGE_HOST) 'cd $(IMAGE_SRC) && hack/publish-images.sh $(IMAGES)'
 
 clean:
