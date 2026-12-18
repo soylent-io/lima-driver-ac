@@ -1,4 +1,4 @@
 # acola: _output stays on the build host and comes back after the build
-# (`acola builder-dev -- make build`). `make dist` needs BSD tar: run it on the Mac.
+# (`acola builder-linux -- make build`). `make dist` needs BSD tar: run it on the Mac.
 output_dirs = ["_output"]
 pull_files = ["_output"]
